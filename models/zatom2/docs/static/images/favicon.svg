@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="nucleusGrad" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Rounded square badge -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bgGrad)" stroke="#60a5fa" stroke-opacity="0.35" stroke-width="1.5"/>
+
+  <!-- Subtle central glow -->
+  <circle cx="32" cy="32" r="20" fill="url(#coreGlow)"/>
+
+  <!-- Three C3-symmetric atomic orbitals -->
+  <g transform="translate(32, 32)">
+    <g transform="rotate(-30)">
+      <ellipse cx="0" cy="0" rx="21.5" ry="8.2" fill="none" stroke="#e0f2fe" stroke-opacity="0.88" stroke-width="2.5"/>
+    </g>
+    <g transform="rotate(90)">
+      <ellipse cx="0" cy="0" rx="21.5" ry="8.2" fill="none" stroke="#e0f2fe" stroke-opacity="0.88" stroke-width="2.5"/>
+    </g>
+    <g transform="rotate(210)">
+      <ellipse cx="0" cy="0" rx="21.5" ry="8.2" fill="none" stroke="#e0f2fe" stroke-opacity="0.88" stroke-width="2.5"/>
+    </g>
+
+    <!-- Orbital electrons (3 domains: molecules, materials, proteins) -->
+    <g transform="rotate(-30)">
+      <circle cx="17.6" cy="-4.7" r="3.4" fill="#38bdf8" stroke="#0f172a" stroke-width="1.2"/>
+    </g>
+    <g transform="rotate(90)">
+      <circle cx="17.6" cy="-4.7" r="3.4" fill="#34d399" stroke="#0f172a" stroke-width="1.2"/>
+    </g>
+    <g transform="rotate(210)">
+      <circle cx="17.6" cy="-4.7" r="3.4" fill="#fbbf24" stroke="#0f172a" stroke-width="1.2"/>
+    </g>
+
+    <!-- Central nucleus -->
+    <circle cx="0" cy="0" r="5.4" fill="url(#nucleusGrad)" stroke="#0f172a" stroke-width="1.4"/>
+  </g>
+</svg>
+

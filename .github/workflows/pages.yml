@@ -21,6 +21,7 @@ jobs:
         run: |
           mkdir -p _site
           cp models/zatom2/docs/index.html _site/
+          cp models/zatom2/docs/static/images/favicon.ico _site/favicon.ico
           cp -R models/zatom2/docs/static _site/static
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
