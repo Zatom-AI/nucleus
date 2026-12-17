@@ -2,21 +2,64 @@ name: Release checks
 on:
   push:
   pull_request:
+  workflow_call:
 permissions:
   contents: read
 jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Both packages derive their version from the repository's Git tags.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.17'
       - run: python scripts/check_release.py
-      - run: uv run --no-project --with pytest --with hydra-core --with hydra-colorlog --with pydantic --with typer --with python-dotenv pytest --confcutdir=tests/release tests/release -q
-      - run: uv build --wheel --sdist
-      - uses: actions/upload-artifact@v4
+      - name: Run release tests
+        run: >-
+          uv run --no-project --with pytest --with hydra-core --with hydra-colorlog
+          --with pydantic --with typer --with python-dotenv
+          pytest --confcutdir=tests/release tests/release -q
+      - name: Build both packages in a clean directory
+        run: |
+          for project in . models/zatom2; do
+            uv build --no-sources --wheel --sdist --no-create-gitignore \
+              --out-dir "$RUNNER_TEMP/distributions" "$project"
+          done
+      - name: Check the wheels and source distributions
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          cd "$RUNNER_TEMP/distributions"
+          files=(*)
+          if (( ${#files[@]} != 4 )); then
+            echo "::error::Expected one wheel and one source distribution per package"
+            exit 1
+          fi
+          if [[ $GITHUB_EVENT_NAME == release ]]; then
+            if [[ ! $RELEASE_TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ || $GITHUB_REF != "refs/tags/$RELEASE_TAG" ]]; then
+              echo "::error::Expected a stable GitHub release tagged vX.Y.Z"
+              exit 1
+            fi
+            for name in zatom_nucleus zatom2; do
+              for file in "$name-${RELEASE_TAG#v}"{.tar.gz,-py3-none-any.whl}; do
+                if [[ ! -f $file ]]; then
+                  echo "::error::Missing expected release file $file"
+                  exit 1
+                fi
+              done
+            done
+          fi
+          uvx twine check --strict "${files[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: python-distributions
-          path: dist/zatom_nucleus-*
+          path: ${{ runner.temp }}/distributions/
+          if-no-files-found: error
+          compression-level: 0

@@ -61,3 +61,29 @@ The Zatom-2 paper is published at **ICLR 2027**. Its full camera-ready LaTeX sou
 ### 4. External baselines outside the Zatom-2 registry
 
 Two comparison models referenced in the manuscript—the RFdiffusion3 SCOPe-2k protein baseline and the separate GEOM conformer-generation checkpoint—remain external to the public Zatom-2 checkpoint registry.
+
+## Publishing Python packages
+
+The [Publish to PyPI workflow](https://github.com/Zatom-AI/nucleus/actions/workflows/publish-pypi.yml) publishes `zatom-nucleus` and `zatom2` together when a maintainer publishes a stable GitHub release with a new `vX.Y.Z` tag. Hatch reads the version from Git. Zevals ships inside `zatom-nucleus`.
+
+### One-time setup
+
+1. In [GitHub environments](https://github.com/Zatom-AI/nucleus/settings/environments), create `pypi`. Under **Deployment branches and tags**, select **Selected branches and tags** and add a **tag** rule for `v*.*.*`.
+2. On PyPI, a project owner must add a [GitHub trusted publisher](https://docs.pypi.org/trusted-publishers/adding-a-publisher/) to both [zatom-nucleus](https://pypi.org/manage/project/zatom-nucleus/settings/publishing/) and [zatom2](https://pypi.org/manage/project/zatom2/settings/publishing/). Use these values for each project.
+
+   | Field | Value |
+   | --- | --- |
+   | Owner | `Zatom-AI` |
+   | Repository name | `nucleus` |
+   | Workflow filename | `publish-pypi.yml` |
+   | Environment name | `pypi` |
+
+Only the upload job can request a short-lived PyPI credential. No API token secret is needed.
+
+### Release procedure
+
+1. To check the build at any time, run `gh workflow run publish-pypi.yml --ref main`. Manual runs build and check both packages and skip the upload. They cannot verify PyPI authorization.
+2. Tag a commit containing the workflow, push the tag, and publish its GitHub release. A tag push alone, a draft, or a prerelease will not upload anything.
+3. Check the workflow run and confirm that [zatom-nucleus](https://pypi.org/project/zatom-nucleus/) and [zatom2](https://pypi.org/project/zatom2/) each list a wheel and source distribution for the new version.
+
+If an upload fails partway through, fix the cause and use **Re-run failed jobs** on the same run to reuse the checked files. The uploader skips files already on PyPI. To replace a published file, issue a new version.
