@@ -4,7 +4,7 @@
 
 **One atomistic foundation model for molecules, crystals, proteins, and drug-binding pockets.**
 
-[![ICLR 2027](https://img.shields.io/badge/Venue-ICLR%202027-0f766e.svg)](https://arxiv.org/abs/2610.11454)
+[![ICLR 2027](https://img.shields.io/badge/Venue-ICLR%202027-0f766e.svg)](https://openreview.net/forum?id=1YLDlrCVvr)
 [![arXiv](https://img.shields.io/badge/arXiv-2610.11454-b31b1b.svg)](https://arxiv.org/abs/2610.11454)
 [![Project Page](https://img.shields.io/badge/Project-Page-1d4ed8.svg)](https://zatom-ai.github.io/nucleus)
 [![Python API](https://img.shields.io/badge/Docs-Python%20API-4f46e5.svg)](https://zatom-ai.github.io/nucleus/api.html)
@@ -16,7 +16,7 @@
 
 ---
 
-**Nucleus** is the shared home for [**Zatom-2**](models/zatom2/README.md) (published at **ICLR 2027**) and [**Zevals**](models/zevals/README.md), its cross-domain evaluation suite. In scientific AI, models for small molecules, inorganic crystals, and proteins are usually built in separate silos even though every structure is made of atoms obeying the same underlying physics. Zatom-2 brings these worlds together in a single multiscale Transformer pretrained on five million quantum-chemistry structures—four million molecules from OMol25 and one million crystals from OMat24.
+**Nucleus** is the shared home for [**Zatom-2**](models/zatom2/README.md) (published at [**ICLR 2027**](https://openreview.net/forum?id=1YLDlrCVvr)) and [**Zevals**](models/zevals/README.md), its cross-domain evaluation suite. In scientific AI, models for small molecules, inorganic crystals, and proteins are usually built in separate silos even though every structure is made of atoms obeying the same underlying physics. Zatom-2 brings these worlds together in a single multiscale Transformer pretrained on five million quantum-chemistry structures—four million molecules from OMol25 and one million crystals from OMat24.
 
 Rather than learning only to draw 3D shapes, Zatom-2 trains jointly on three complementary capabilities: creating new structures from random noise, predicting 3D coordinates from a chemical formula, and estimating physical energies and per-atom forces. That shared physical pretraining yields strong molecule and crystal generation, lets you dial how relaxed or strained a generated structure should be, and transfers directly to low-data biological design—including novel protein folds and protein pockets shaped around small-molecule drugs.
 
@@ -103,7 +103,7 @@ Whether you want to understand how Zatom-2 works under the hood or reproduce a s
 - [**Protein & Binder Evaluation Guide**](docs/protein_evaluation.md) — Step-by-step evaluation for SCOPe-2k protein backbones and SPINDR small-molecule binding pockets.
 - [**Zevals Evaluation Suite**](models/zevals/README.md) — Documentation for cross-domain metrics, directional interface scoring (`ipSAE2`), and isolated external oracle environments.
 - [**Release Status & Provenance**](docs/release_status.md) — Tracks published weights, split GitHub release attachments, and what is included or intentionally left outside this public release.
-- **Manuscript & Web Sources** — Includes the camera-ready [ICLR 2027 LaTeX manuscript](models/zatom2/docs/manuscript/iclr2027_conference.tex), the [arXiv preprint source](models/zatom2/docs/manuscript/arxiv_preprint.tex), the [interactive project page](models/zatom2/docs/index.html), and the [Python API documentation](models/zatom2/docs/api.html).
+- **Manuscript & Web Sources** — Includes the [ICLR 2027 paper](https://openreview.net/forum?id=1YLDlrCVvr), its [camera-ready LaTeX source](models/zatom2/docs/manuscript/iclr2027_conference.tex), the [arXiv preprint source](models/zatom2/docs/manuscript/arxiv_preprint.tex), the [interactive project page](models/zatom2/docs/index.html), and the [Python API documentation](models/zatom2/docs/api.html).
 
 ---
 
@@ -123,14 +123,15 @@ Whether you want to understand how Zatom-2 works under the hood or reproduce a s
 
 ## Citation and Licensing
 
-If you use Zatom-2, Nucleus, or Zevals in your research, please cite our ICLR 2027 paper (also available in [CITATION.cff](CITATION.cff)):
+If you use Zatom-2, Nucleus, or Zevals in your research, please cite our [ICLR 2027 paper](https://openreview.net/forum?id=1YLDlrCVvr) (also available in [CITATION.cff](CITATION.cff)):
 
 ```bibtex
 @inproceedings{cretu2027zatom2,
   title     = {Zatom-2: Multitask Pretraining on Atomistic Data for Generative Modeling across Domains},
   author    = {Cretu, Miruna and Abrudan, Alex and Panescu, Antonia and Perez, Tynan and Anand, Rishabh and Erichson, N. Benjamin and Mahoney, Michael W. and Blau, Samuel and Jacobson, Joseph and G{\'o}mez-Bombarelli, Rafael and Ying, Rex and Knowles, Tuomas and Li{\`o}, Pietro and Morehead, Alex},
   booktitle = {The Fifteenth International Conference on Learning Representations},
-  year      = {2027}
+  year      = {2027},
+  url       = {https://openreview.net/forum?id=1YLDlrCVvr}
 }
 ```
 

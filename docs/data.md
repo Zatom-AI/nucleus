@@ -219,4 +219,4 @@ Then set `SPINDR_DATA_DIR=./data/spindr/processed_le384` in `.env` before launch
 | **SPINDR** | CC BY 4.0 on Zenodo (underlying PDB structures are CC0 1.0) |
 | **LeMat-Bulk** | CC BY 4.0 |
 
-Consult the dataset-license table in the ICLR 2027 manuscript and each dataset's official upstream card for complete attribution and reuse conditions.
+Consult the dataset-license table in the [ICLR 2027 manuscript](https://openreview.net/forum?id=1YLDlrCVvr) and each dataset's official upstream card for complete attribution and reuse conditions.

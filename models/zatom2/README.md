@@ -4,7 +4,7 @@
 
 **Multitask Pretraining on Atomistic Data for Generative Modeling across Domains**
 
-[![ICLR 2027](https://img.shields.io/badge/Venue-ICLR%202027-0f766e.svg)](https://arxiv.org/abs/2610.11454)
+[![ICLR 2027](https://img.shields.io/badge/Venue-ICLR%202027-0f766e.svg)](https://openreview.net/forum?id=1YLDlrCVvr)
 [![arXiv](https://img.shields.io/badge/arXiv-2610.11454-b31b1b.svg)](https://arxiv.org/abs/2610.11454)
 [![Project Page](https://img.shields.io/badge/Interactive-Project%20Page-1d4ed8.svg)](https://zatom-ai.github.io/nucleus)
 [![Python API](https://img.shields.io/badge/Docs-Python%20API-4f46e5.svg)](https://zatom-ai.github.io/nucleus/api.html)
@@ -16,7 +16,7 @@
 
 **Zatom-2** is a single atomistic foundation model for generating and understanding molecules, inorganic crystals, proteins, and drug-binding protein pockets. Pretrained on roughly five million quantum-chemistry structures—four million molecules from OMol25 and one million periodic crystals from OMat24—Zatom-2 learns generation, 3D structure prediction, and energy-and-force prediction together inside one shared Transformer.
 
-To get started, install the shared [Nucleus monorepo](../../README.md), then explore the [inference guide](../../docs/inference.md), the [paper reproduction guide](../../docs/reproducibility.md), and the [data preparation guide](../../docs/data.md). This directory also includes the local sources for the [interactive project page](docs/index.html), the [Python API reference](docs/api.html), and the camera-ready [ICLR 2027 LaTeX manuscript](docs/manuscript/iclr2027_conference.tex) (also on [arXiv](https://arxiv.org/abs/2610.11454)).
+To get started, install the shared [Nucleus monorepo](../../README.md), then explore the [inference guide](../../docs/inference.md), the [paper reproduction guide](../../docs/reproducibility.md), and the [data preparation guide](../../docs/data.md). This directory includes the [interactive project page](docs/index.html), the [Python API reference](docs/api.html), and the [camera-ready LaTeX source](docs/manuscript/iclr2027_conference.tex). Read the [ICLR 2027 paper](https://openreview.net/forum?id=1YLDlrCVvr) or the [arXiv preprint](https://arxiv.org/abs/2610.11454).
 
 ---
 

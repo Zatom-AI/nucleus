@@ -1,6 +1,6 @@
 # Appendix C: Structure Galleries and Latent-Space Plots
 
-This folder holds everything needed to recreate the visual showcases and internal representation plots in **Appendix C** of the Zatom-2 ICLR 2027 manuscript:
+This folder holds everything needed to recreate the visual showcases and internal representation plots in **Appendix C** of the Zatom-2 [ICLR 2027 manuscript](https://openreview.net/forum?id=1YLDlrCVvr):
 
 - **Six Mol\* structure galleries** (`../figs/generated_*_molstar.pdf`) rendering 57 real, unrelaxed Zatom-2 outputs with crisp vector text labels—reproducible without running model inference, relaxation, sequence design, or refolding.
 - **Internal latent-space PCA comparisons** (`../figs/subset_embeddings_pca.pdf` and `subset_embeddings_joint_pca.pdf`) showing how adding energy and force supervision sharpens Zatom-2's internal chemical map.

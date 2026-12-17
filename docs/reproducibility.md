@@ -1,6 +1,6 @@
 # Reproducing the Zatom-2 Paper
 
-This guide maps every major experiment, ablation, transfer run, and figure in our camera-ready **ICLR 2027 manuscript** ([`iclr2027_conference.tex`](../models/zatom2/docs/manuscript/iclr2027_conference.tex))—including its appendices—to the exact commands that reproduce it.
+This guide maps every major experiment, ablation, transfer run, and figure in our camera-ready [**ICLR 2027 manuscript**](https://openreview.net/forum?id=1YLDlrCVvr) ([`iclr2027_conference.tex`](../models/zatom2/docs/manuscript/iclr2027_conference.tex))—including its appendices—to the exact commands that reproduce it.
 
 > [!NOTE]
 > **How Hydra config names map to final ICLR 2027 numbering:** While all CLI checkpoint names follow the final ICLR 2027 table and figure numbers, a few Hydra experiment filenames preserve numbering from an earlier draft: `paper-table3-*` pretraining configs correspond to final **Table 1**, `paper-table4-scope` corresponds to final **Table 3**, and `paper-figure1-*` corresponds to final **Figure 3**. Check the [release status summary](release_status.md) for any external artifacts needed for a full reproduction.

@@ -56,7 +56,7 @@ python scripts/install_reference_data.py --archive zatom2-reference-data.tar.gz
 
 ### 3. Camera-ready manuscript and preprint
 
-The Zatom-2 paper is published at **ICLR 2027**. Its full camera-ready LaTeX source is included at [`models/zatom2/docs/manuscript/iclr2027_conference.tex`](../models/zatom2/docs/manuscript/iclr2027_conference.tex), and the preprint is hosted on [arXiv (2610.11454)](https://arxiv.org/abs/2610.11454).
+The [Zatom-2 paper](https://openreview.net/forum?id=1YLDlrCVvr) is published at **ICLR 2027**. Its full camera-ready LaTeX source is included at [`models/zatom2/docs/manuscript/iclr2027_conference.tex`](../models/zatom2/docs/manuscript/iclr2027_conference.tex), and the preprint is hosted on [arXiv (2610.11454)](https://arxiv.org/abs/2610.11454).
 
 ### 4. External baselines outside the Zatom-2 registry
 

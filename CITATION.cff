@@ -11,7 +11,7 @@ preferred-citation:
   title: "Zatom-2: Multitask Pretraining on Atomistic Data for Generative Modeling across Domains"
   year: 2027
   collection-title: "The Fifteenth International Conference on Learning Representations"
-  url: https://arxiv.org/abs/2610.11454
+  url: https://openreview.net/forum?id=1YLDlrCVvr
   authors:
     - family-names: Cretu
       given-names: Miruna

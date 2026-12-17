@@ -1,6 +1,6 @@
 # Protein Generation and Binder Evaluation
 
-This guide walks through evaluating Zatom-2's biological transfer models from Tables 3, 11–12, and 24 of the ICLR 2027 paper: generating protein folds on **SCOPe-2k**, testing whether an independent folding model recovers those 3D shapes, measuring fold novelty and diversity, and scoring small-molecule drug-binding pockets on **SPINDR**.
+This guide walks through evaluating Zatom-2's biological transfer models from Tables 3, 11–12, and 24 of the [ICLR 2027 paper](https://openreview.net/forum?id=1YLDlrCVvr): generating protein folds on **SCOPe-2k**, testing whether an independent folding model recovers those 3D shapes, measuring fold novelty and diversity, and scoring small-molecule drug-binding pockets on **SPINDR**.
 
 Before starting, prepare the frozen SCOPe domain lists and experimental structures as described in the [data preparation guide](data.md).
 
