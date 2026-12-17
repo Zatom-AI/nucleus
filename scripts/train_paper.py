@@ -24,11 +24,17 @@ def command(args: argparse.Namespace, overrides: list[str]) -> list[str]:
         raise ValueError(f"Unknown paper experiment: {args.experiment}")
     world = args.nodes * args.devices
     scope = args.experiment == "paper-table4-scope"
+    spindr = args.experiment == "paper-appendix-spindr-ligand-binder"
     reduced = any(
         k in args.experiment
-        for k in ["zatom2-l", "paper-table2", "finetune-joint-properties"]
+        for k in [
+            "zatom2-l",
+            "paper-table2",
+            "finetune-joint-properties",
+            "paper-rebuttal-v-cont10",
+        ]
     )
-    target_world = 16 if scope else (128 if reduced else 64)
+    target_world = 16 if (scope or spindr) else (128 if reduced else 64)
     if world <= 0 or target_world % world:
         raise ValueError(f"GPU count must be a positive divisor of {target_world}")
     accumulation = target_world // world
@@ -50,6 +56,13 @@ def command(args: argparse.Namespace, overrides: list[str]) -> list[str]:
             "trainer.checkpoint_every_n_steps=2500",
             "trainer.max_epochs=1",
         ]
+    if spindr:
+        cmd += [
+            f"trainer.n_examples_per_epoch={50000 * 4 * target_world}",
+            f"trainer.limit_train_batches={50000 * accumulation}",
+            "trainer.checkpoint_every_n_steps=5000",
+            "trainer.max_epochs=1",
+        ]
     if args.experiment == "train-geom-drugs":
         cmd += ["trainer.max_epochs=80"]
     if args.checkpoint:
@@ -69,7 +82,7 @@ def command(args: argparse.Namespace, overrides: list[str]) -> list[str]:
             "reset_optimizer_on_resume=true",
             "trainer.allow_world_size_change_on_resume=true",
         ]
-        if scope:
+        if scope or spindr:
             epoch = int(args.checkpoint.stem.removeprefix("epoch-"))
             cmd += [f"trainer.max_epochs={epoch + 2}"]
     return cmd + overrides

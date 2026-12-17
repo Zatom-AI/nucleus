@@ -1,6 +1,6 @@
 """`zevals` console script.
 
-Two subcommands:
+Subcommands:
 
     zevals setup [--tools foldseek,mmseqs,usalign] [--install-dir DIR] [--force]
                  [--build-db PDB --db-dir /persistent/storage/foldseek_dbs]
@@ -10,6 +10,9 @@ Two subcommands:
                     --ground-truth molecules=references/conformers \\
                     [--override proteins:oracle/inverse_folder=soluble_mpnn] \\
                     [--results-dir outputs/eval]
+    zevals evaluate-rna-tasks --manifest outputs/rna_tasks.json \
+                              --results-dir outputs/rna_task_eval
+    zevals ipsae2 predicted.cif pae.json [--output interface_scores.json]
 
 `--build-db`/`--db-dir` are a separate, explicit step run *after* installing
 the binaries (`--tools`) — reference databases are multi-GB+ and
@@ -136,7 +139,104 @@ def main(argv: list[str] | None = None) -> None:
         "--results-dir", type=str, default=None, help="If set, write results.json here"
     )
 
+    rna_tasks_parser = subparsers.add_parser(
+        "evaluate-rna-tasks",
+        help="Evaluate task-labelled Zatom2N RNA outputs from a JSON manifest",
+    )
+    rna_tasks_parser.add_argument(
+        "--manifest",
+        type=str,
+        required=True,
+        help="JSON manifest of inverse-design, structure-prediction, and de novo outputs",
+    )
+    rna_tasks_parser.add_argument(
+        "--override",
+        action="append",
+        default=[],
+        metavar="KEY=VALUE",
+        help="Hydra override for rna_tasks.yaml; repeatable",
+    )
+    rna_tasks_parser.add_argument(
+        "--results-dir",
+        type=str,
+        required=True,
+        help="Directory for aggregate, per-sample, and metric-status JSON",
+    )
+    ipsae_parser = subparsers.add_parser(
+        "ipsae2", help="Score predicted interfaces from matching coordinates and PAE"
+    )
+    ipsae_parser.add_argument("structure", help="Predicted PDB/mmCIF coordinates")
+    ipsae_parser.add_argument(
+        "pae", help="Matching JSON/NPZ PAE, in prediction token order"
+    )
+    ipsae_parser.add_argument("--confidence", help="Optional native confidence file")
+    ipsae_parser.add_argument("--pae-cutoff", type=float, default=10.0)
+    ipsae_parser.add_argument("--contact-cutoff", type=float, default=5.0)
+    for kind, default in [
+        ("rna", 1.5),
+        ("dna", 2.0),
+        ("nucleic-acid", 2.0),
+        ("ligand", 2.0),
+        ("ion", 2.0),
+        ("protein", None),
+    ]:
+        ipsae_parser.add_argument(
+            f"--{kind}-d0",
+            type=float,
+            default=default,
+            help=f"Scored {kind} TM scale in angstroms (default: {default if default is not None else 'length-dependent'})",
+        )
+    ipsae_parser.add_argument("--protein-min-d0", type=float, default=1.0)
+    ipsae_parser.add_argument("--all-pairs", action="store_true")
+    ipsae_parser.add_argument("--group", action="append", default=[], metavar="H+L")
+    ipsae_parser.add_argument("--pae-key", default="pae")
+    ipsae_parser.add_argument(
+        "--pae-orientation",
+        choices=("aligned_scored", "scored_aligned"),
+        default="aligned_scored",
+        help="PAE row/column convention; default: aligned_scored",
+    )
+    ipsae_parser.add_argument(
+        "--output", type=Path, help="New JSON file (default: stdout); never overwrites"
+    )
     args = parser.parse_args(argv)
+
+    if args.command == "ipsae2":
+        from zevals.interfaces import compute_ipsae2
+
+        try:
+            result = compute_ipsae2(
+                args.structure,
+                args.pae,
+                args.confidence,
+                pae_cutoff=args.pae_cutoff,
+                contact_cutoff=args.contact_cutoff,
+                d0_by_type={
+                    kind: getattr(args, f"{kind}_d0")
+                    for kind in (
+                        "protein",
+                        "rna",
+                        "dna",
+                        "nucleic_acid",
+                        "ligand",
+                        "ion",
+                    )
+                },
+                protein_min_d0=args.protein_min_d0,
+                all_pairs=args.all_pairs,
+                groups=args.group,
+                pae_key=args.pae_key,
+                pae_orientation=args.pae_orientation,
+            )
+            payload = json.dumps(result.to_dict(), indent=2, allow_nan=False) + "\n"
+            if args.output is None:
+                print(payload, end="")
+            else:
+                with args.output.open("x") as stream:
+                    stream.write(payload)
+        except (ImportError, ValueError, RuntimeError, OSError) as exc:
+            parser.error(str(exc))
+        return
 
     if args.command == "setup":
         from zevals.setup import build_database, download_checkpoint, install
@@ -179,6 +279,33 @@ def main(argv: list[str] | None = None) -> None:
             suite.evaluate(samples_dirs)
         return
 
+    if args.command == "evaluate-rna-tasks":
+        from hydra import compose, initialize_config_dir
+        from hydra.utils import instantiate
+
+        from zevals.pipeline.suite import _resolve_config_dir
+        from zevals.rna.tasks import load_rna_task_manifest
+        from zevals.utils.reporting import print_categorized_report
+
+        with initialize_config_dir(
+            config_dir=str(_resolve_config_dir()), version_base=None
+        ):
+            config = compose(config_name="rna_tasks", overrides=args.override)
+        pipeline = instantiate(config.pipeline)
+        results = pipeline.run(load_rna_task_manifest(args.manifest))
+        results_dir = Path(args.results_dir)
+        results_dir.mkdir(parents=True, exist_ok=True)
+        (results_dir / "results.json").write_text(
+            json.dumps(results.aggregate, indent=2, sort_keys=True) + "\n"
+        )
+        (results_dir / "per_sample.json").write_text(
+            json.dumps(results.per_sample, indent=2, sort_keys=True) + "\n"
+        )
+        (results_dir / "metric_status.json").write_text(
+            json.dumps(results.metadata, indent=2, sort_keys=True) + "\n"
+        )
+        print_categorized_report(results.aggregate, title="Zatom2N RNA task evaluation")
+        return
 
 
 def _split_kv(raw: str, sep: str) -> tuple[str, str]:

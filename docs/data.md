@@ -1,26 +1,33 @@
-# Data and reference preparation
+# Data and Reference Preparation
 
-Run from the repository root after `uv sync --locked --extra all`. Copy
-`.env.example` to `.env` and set the dataset locations. Raw corpora, external
-model weights, and generated caches are not stored in Git. The release contains
-frozen selection indices, normalization statistics, evaluation requests, and
-1,500 reference CIFs used by the paper's structure/property evaluations.
+This guide explains where to obtain every dataset used to train and evaluate Zatom-2, how to install the companion archive of precomputed evaluation references, and how to recreate any derived cache from scratch.
+
+Run all commands below from the repository root after setting up the environment with `uv sync --locked --extra all`. Copy `.env.example` to `.env` and fill in your local dataset paths. Large raw corpora, external model weights, and generated caches are kept out of Git; what *is* checked into this repository are the frozen split indices, energy-and-force normalization statistics, frozen evaluation manifests, and 1,500 reference CIF structures used by the paper's evaluations.
+
+**In this guide:**
+[OMol25 and OMat24](#omol25-and-omat24) ·
+[Reference Data Archive (Release 1.0.0)](#reference-data-archive-release-100) ·
+[QM9 and MP20](#qm9-and-mp20) ·
+[GEOM-Drugs](#geom-drugs) ·
+[SCOPe-2k Proteins](#scope-2k-proteins) ·
+[SPINDR Protein–Ligand Complexes](#spindr-proteinligand-complexes-384-tokens) ·
+[Dataset Licenses](#dataset-licenses)
+
+---
 
 ## OMol25 and OMat24
 
-Obtain **OMol25 train 4M and validation** from the download links in the
-[official OMol25 model/data card](https://huggingface.co/facebook/OMol25), and
-**OMat24 train 1M and validation** from the
-[official OMat24 card](https://huggingface.co/datasets/facebook/OMAT24).
-Accept the upstream dataset terms where required. Extract the original ASE-LMDB
-archives without renaming or merging shards. The data cards are the source of
-record for the archive URLs and their licenses.
+Zatom-2's five-million-structure pretraining corpus combines two quantum-chemistry datasets released by Meta FAIR:
 
-Expected training cardinalities are **3,986,754 OMol25** and **1,009,850 OMat24**.
-Keep OMat24's subset directories (`rattled-*`, `aimd-*`) intact. The loader sorts
-shard paths; replacing or reordering source shards changes the frozen index
-selection. Validation must remain separate: paper MLIP evaluation uses
-2.76 million OMol25 and 107,732 OMat24 validation records.
+- **OMol25 (train 4M and validation)** — download from the [official OMol25 data card](https://huggingface.co/facebook/OMol25).
+- **OMat24 (train 1M and validation)** — download from the [official OMat24 data card](https://huggingface.co/datasets/facebook/OMAT24).
+
+Review and accept the upstream terms wherever prompted, then unpack the original ASE-LMDB shard archives without renaming or merging any files. The Hugging Face cards remain the authoritative source for download links and licensing terms.
+
+> [!IMPORTANT]
+> **Preserve exact shard layouts and counts.** Training expects exactly **3,986,754** OMol25 molecules and **1,009,850** OMat24 crystals, with OMat24's subset folders (`rattled-*`, `aimd-*`) left intact. Because the data loader sorts shard paths alphabetically, renaming, removing, or reordering shards will shift our frozen index selections. Keep validation strictly separate: full energy-and-force evaluation uses **2.76 million** OMol25 and **107,732** OMat24 validation records.
+
+Once unpacked, export the four paths and verify your setup:
 
 ```bash
 export OMOL25_DATA_DIR=/path/to/omol25/train_4M
@@ -30,31 +37,22 @@ export OMAT24_VAL_DIR=/path/to/omat24/val
 python scripts/validate_data.py
 ```
 
-[`ASELMDBDataset` configurations](../models/zatom2/configs/datasets/train/omol25/omol25.yaml)
-use AtomWorks' ASE loaders to construct atom arrays and energy/force labels.
-Periodic structures use the [materials loader](../models/zatom2/configs/datasets/train/omat24/omat24.yaml).
-The shared training builder applies deterministic subsetting before sampling.
-The 500k/domain scaling selections use separate NumPy PCG64 generators with seed
-42 and enforce these index hashes:
+Molecular shards are read through the [OMol25 loader configuration](../models/zatom2/configs/datasets/train/omol25/omol25.yaml) using AtomWorks' ASE database loaders to build atom arrays with energy and force labels; periodic crystals use the [OMat24 materials loader](../models/zatom2/configs/datasets/train/omat24/omat24.yaml). Before sampling begins, the shared training builder applies deterministic subsetting. For the 500,000-structure-per-domain scaling runs in Figure 3, separate NumPy PCG64 random generators seeded with `42` enforce these exact index fingerprints:
 
-| Dataset | Selected-index SHA-256 |
+| Dataset | Selected-Index SHA-256 |
 | --- | --- |
-| OMol25 | `36b7366932ae1dbe3941743373610a063018697a2f2cd16664efbca114bdf01e` |
-| OMat24 | `73d46f5304147e419a81c6df15f9a0fa628c199a525566637bf2b6fc887a5227` |
+| OMol25 (500k subset) | `36b7366932ae1dbe3941743373610a063018697a2f2cd16664efbca114bdf01e` |
+| OMat24 (500k subset) | `73d46f5304147e419a81c6df15f9a0fa628c199a525566637bf2b6fc887a5227` |
 
-### Molecular bond conditioning
+### Precomputed molecular bond databases
 
-The paper infers bonds with Open Babel and excludes disconnected examples from
-the structure-prediction task (60.32% of the OMol25 training pool). The reference
-release attachment includes the original training and validation bond sidecars
-(see [Reference data release attachment (Release 1.0.0)](#reference-data-release-attachment-release-100)).
-Install them with:
+For molecular structure prediction, the paper perceives covalent bonds with Open Babel and holds disconnected multi-fragment complexes out of the structure-prediction task (leaving the connected 60.32% of the OMol25 training pool). To save you hours of preprocessing, the companion release archive already bundles our exact training and validation bond databases (see [Reference Data Archive (Release 1.0.0)](#reference-data-archive-release-100)):
 
 ```bash
 python scripts/install_reference_data.py --archive zatom2-reference-data.tar.gz
 ```
 
-To regenerate sidecars for both source splits, use the pinned environment:
+If you prefer to rebuild both bond databases from scratch inside the pinned environment, run:
 
 ```bash
 python scripts/prepare_omol25_bonds_lmdb.py \
@@ -65,16 +63,11 @@ python scripts/prepare_omol25_bonds_lmdb.py \
   --output data/omol25/sidecars/val_all_bonds.lmdb
 ```
 
-Sidecar keys are `example_id`s, not random row indices. Failure reports are
-written beside each LMDB. The training loader applies the sidecar's connected
-fragment mask only to the structure task. Checked-in subset files under
-`data/omol25/subsets/` retain the original source ordering.
+Each companion database indexes records by `example_id` rather than positional row numbers, and writes any bond-perception failure reports beside the `.lmdb` file. During training, the connected-fragment filter is applied only to the structure-prediction task. Checked-in subset lists under `data/omol25/subsets/` preserve the original dataset order.
 
-### Normalization and novelty references
+### Energy normalization and novelty references
 
-`data/atomistic_property_statistics.v1.json` contains the training-only elemental
-energy references and domain normalization scales. Never fit these on validation
-or test data. To recompute them on the same source shards:
+The checked-in file `data/atomistic_property_statistics.v1.json` stores per-element reference energies and domain normalization scales fitted strictly on the training sets—never fit these statistics on validation or test splits. To recompute normalization statistics and novelty fingerprints from the same source shards:
 
 ```bash
 python scripts/fit_atomistic_property_statistics.py \
@@ -90,96 +83,86 @@ python scripts/prepare_omat24_reference_fingerprints.py \
   --output data/omat24/subsets/train_1M_fingerprints.npy
 ```
 
-AFD requires its separate CT checkpoints and reference embeddings; consult the
-[AFD guide](../models/zevals/docs/AFD-guide.md). The OMol25 protocol points to
-`data/omol25/geom_orca6_rdkit_conformers.pt`, a custom reference artifact. Its
-file size and SHA-256 are recorded in the
-[reference manifest](reference_data_manifest.json). The release attachment includes
-this file, both OMol25 bond sidecars, the original OMol25/OMat24 novelty caches,
-the GEOM-subset training SMILES and fingerprints, and the cached `ct-scd-geom10`
-and `ct-scd-omol25` AFD reference features. The latter includes the checksum and
-protocol metadata required by the manuscript figure scripts.
+Distribution similarity scoring via Atomistic Fréchet Distance (AFD) uses separate Conditional Equivariant Transformer weights and reference embeddings (see the [AFD guide](../models/zevals/docs/AFD-guide.md)). The OMol25 evaluation protocol points to a custom reference artifact, `data/omol25/geom_orca6_rdkit_conformers.pt`, whose size and SHA-256 are recorded in [`reference_data_manifest.json`](reference_data_manifest.json).
 
-Do not silently substitute QM9 or MP20 reference features for this molecular reference.
-Materials AFD uses the `Ty-Perez/ct-scd-amp20` model and MP20 reference.
+Our reference release archive includes all of these derived evaluation files together: `geom_orca6_rdkit_conformers.pt`, both OMol25 bond databases, the OMol25 and OMat24 novelty caches, the GEOM-subset training SMILES and fingerprints, and the cached `ct-scd-geom10` and `ct-scd-omol25` AFD reference features (along with the checksum and protocol metadata expected by the manuscript figure scripts). Do not substitute QM9 or MP20 reference features when scoring OMol25 molecules; for crystal AFD, use the `Ty-Perez/ct-scd-amp20` checkpoint and MP20 reference.
 
-### Reference data release attachment (Release 1.0.0)
+---
 
-Because GitHub Releases enforces a 2 GB per-file asset limit, the 2.26 GB
-(2,255,986,830 bytes) reference archive `zatom2-reference-data.tar.gz` is published
-for release **`1.0.0`** (tag: `1.0.0`) split into two equal parts:
-- `zatom2-reference-data.tar.gz.part00` (1,127,993,415 bytes)
-- `zatom2-reference-data.tar.gz.part01` (1,127,993,415 bytes)
-accompanied by `checksums.sha256`.
+## Reference Data Archive (Release 1.0.0)
 
-#### 1. Download
+Because GitHub Releases caps individual files at 2 GB, the 2.26 GB (`2,255,986,830` bytes) archive `zatom2-reference-data.tar.gz` is published under release **`1.0.0`** (tag `1.0.0`) as two equal halves alongside a `checksums.sha256` verification file:
 
-Download the split parts and checksums from release `1.0.0`:
+- `zatom2-reference-data.tar.gz.part00` (`1,127,993,415` bytes)
+- `zatom2-reference-data.tar.gz.part01` (`1,127,993,415` bytes)
 
-Using GitHub CLI:
+### 1. Download the split parts
+
+Using the GitHub CLI:
+
 ```bash
 gh release download 1.0.0 -R Zatom-AI/nucleus \
   -p "zatom2-reference-data.tar.gz.part*" \
   -p "checksums.sha256"
 ```
 
-Or using `curl`:
+Or with `curl`:
+
 ```bash
 curl -LO https://github.com/Zatom-AI/nucleus/releases/download/1.0.0/zatom2-reference-data.tar.gz.part00
 curl -LO https://github.com/Zatom-AI/nucleus/releases/download/1.0.0/zatom2-reference-data.tar.gz.part01
 curl -LO https://github.com/Zatom-AI/nucleus/releases/download/1.0.0/checksums.sha256
 ```
 
-#### 2. Verify and reassemble
+### 2. Verify and reassemble the archive
 
-Verify the downloaded part checksums:
+First confirm both downloaded halves match their published checksums:
+
 ```bash
 sha256sum -c checksums.sha256 --ignore-missing
 ```
 
-Reassemble the parts into the complete archive:
-- **Linux / macOS**:
+Next stitch the two parts back into one `.tar.gz` archive:
+
+- **Linux / macOS:**
   ```bash
   cat zatom2-reference-data.tar.gz.part* > zatom2-reference-data.tar.gz
   ```
-- **Windows (Command Prompt)**:
+- **Windows (Command Prompt):**
   ```cmd
   copy /b zatom2-reference-data.tar.gz.part00 + zatom2-reference-data.tar.gz.part01 zatom2-reference-data.tar.gz
   ```
 
-Verify the reassembled archive matches the expected checksum:
+Finally verify the reassembled archive:
+
 ```bash
 sha256sum -c checksums.sha256
 ```
 
-#### 3. Process and install
+### 3. Install into `data/`
 
-Install the verified reference artifacts into the project `data/` directory:
+Extract and verify every file into the repository's `data/` directory (or pass `--destination /path/to/data`):
+
 ```bash
 python scripts/install_reference_data.py --archive zatom2-reference-data.tar.gz
 ```
 
-The script extracts the archive into `data/` (or `--destination /path/to/data`) and
-strictly verifies each file's size and SHA-256 against
-[reference_data_manifest.json](reference_data_manifest.json). Existing identical
-reference files are preserved; any differing files will abort installation.
+The installer checks every extracted file's exact byte size and SHA-256 against [`reference_data_manifest.json`](reference_data_manifest.json). Existing identical files are kept untouched, while any conflicting file halts installation safely rather than silently overwriting your data.
 
-The archive supplies derived reference artifacts; obtain the raw ASE-LMDB
-datasets and external model checkpoints separately as described above. Frozen
-selection indices and normalization statistics are already included in Git.
+> [!NOTE]
+> This archive provides *derived* evaluation references only. Download the raw OMol25/OMat24 ASE-LMDB datasets and external oracle checkpoints separately as described above. Frozen index selections and normalization statistics are already tracked in Git. Check [release status](release_status.md) for publication details.
 
-See [release status](release_status.md) for attachment publication status.
+---
 
 ## QM9 and MP20
 
-Follow the [pinned download and ASE-LMDB conversion guide](qm9_mp20.md).
-The source revisions are QM9 `fbf62fcfdcd61960160b04c3056d161ebb62724e` and MP20
-`9d9e762a5590105b591e237cf3bc61bd5b671890`. Training contains exactly 100,000 and
-27,138 records, respectively. The converter writes source and index hashes and
-checks the resulting loader cardinality. It refuses to mix new shards into an
-existing conversion.
+For the Table 2 joint molecule-and-crystal benchmark, follow the dedicated [QM9 and MP20 preparation guide](qm9_mp20.md). It downloads pinned source revisions—QM9 `fbf62fcfdcd61960160b04c3056d161ebb62724e` (exactly 100,000 training molecules) and MP20 `9d9e762a5590105b591e237cf3bc61bd5b671890` (exactly 27,138 training crystals)—converts them into ASE-LMDB shards, records source and index hashes, verifies final record counts, and refuses to mix new shards into an existing folder.
+
+---
 
 ## GEOM-Drugs
+
+Download the pinned GEOM-Drugs dataset and generate the 10,000-molecule evaluation manifest:
 
 ```bash
 python scripts/download_geom.py --data-dir data/geom
@@ -188,18 +171,13 @@ python scripts/make_geom_unconditional_json.py --data-dir data/geom \
   --output models/zatom2/docs/examples/geom_drugs_unconditional_10000.json
 ```
 
-The downloader verifies dataset revision `855cd36632b30787b913743ec21903283dba41c8`
-and archive SHA-256 `3183cae6e8eaaa63500cc67fd1e949d62d4c97b27148c922486ef008359856d5`.
-The training split has 243,480 molecules and 1,172,577 conformers (up to five
-released conformers per molecule). All are separate training samples. The
-ConfGF/GO-Flow conformer-generation experiment is a separate protocol; it must
-not be evaluated with unconditional GEOM requests.
+The downloader automatically checks Hugging Face revision `855cd36632b30787b913743ec21903283dba41c8` and archive SHA-256 `3183cae6e8eaaa63500cc67fd1e949d62d4c97b27148c922486ef008359856d5`. The training split spans **243,480** molecules and **1,172,577** conformers (up to five released conformers per molecule), treated as separate training examples. Keep in mind that ConfGF/GO-Flow conformer generation is a separate experimental protocol and must not be scored with unconditional GEOM manifests.
 
-## SCOPe-2k
+---
 
-The exact domain lists and CSVs are included under `data/scope/rungs/seed0`.
-Seeds 1 and 2 are also retained when present in the source snapshot. Obtain
-SCOPe 2.08 ASTRAL-40 coordinates:
+## SCOPe-2k Proteins
+
+The exact SCOPe-2k domain lists and CSV tables are already checked in under `data/scope/rungs/seed0` (along with seeds `1` and `2` where present in the source snapshot). Download the experimental SCOPe 2.08 ASTRAL-40 coordinates and link them into place:
 
 ```bash
 mkdir -p data
@@ -209,21 +187,36 @@ tar -xf data/pdbstyle-sel-gs-bib-40-2.08.tgz -C data
 python scripts/link_scope_structures.py --pdbstyle-dir data/pdbstyle-2.08
 ```
 
-The linking helper consumes the frozen CSV rather than resampling the domains.
-To reconstruct the balanced selection itself, use
-[`prepare_scope_rungs.py`](../scripts/prepare_scope_rungs.py) with Genie's
-`coords/*.npy`, `classes.txt`, and original pdbstyle files. It cycles through
-shuffled SCOPe fold groups, excludes the six parser-incompatible domains, and
-constructs nested 1k/2k/4k selections. The short pool is 3,936 domains.
+`link_scope_structures.py` links directly from the frozen CSV without resampling domains. If you want to recreate the fold-balanced selection from scratch, run [`prepare_scope_rungs.py`](../scripts/prepare_scope_rungs.py) with Genie's `coords/*.npy`, `classes.txt`, and original pdbstyle files—it cycles through shuffled SCOPe fold groups, excludes the six parser-incompatible domains, and constructs nested 1k, 2k, and 4k selections from the 3,936-domain short-protein pool.
 
-Protein preprocessing also needs AtomWorks' CCD resources. Configure
-`CCD_MIRROR_PATH` according to the
-[AtomWorks setup guide](https://github.com/amorehead/atomworks); seeded protein
-sampling rejects a missing mirror before it loads a model.
+Protein preprocessing also relies on AtomWorks' Chemical Component Dictionary (CCD) reference catalog. Configure `CCD_MIRROR_PATH` following the [AtomWorks setup guide](https://github.com/amorehead/atomworks); our seeded protein sampler checks for this mirror upfront and exits cleanly before loading a model if it is missing.
 
-## Licenses
+---
 
-OMol25 and OMat24: CC BY 4.0. QM9: CC0. MP20: follow Materials Project and
-upstream redistribution terms. GEOM: CC0. SCOPe/ASTRAL: upstream SCOPe terms;
-PDB coordinates: CC0. LeMat-Bulk: CC BY 4.0. See the preprint's dataset-license
-table and upstream source cards for exact attribution and usage conditions.
+## SPINDR Protein–Ligand Complexes (≤384 Tokens)
+
+Download the SPINDR protein–ligand complex archive from [Zenodo (10.5281/zenodo.16375073)](https://doi.org/10.5281/zenodo.16375073), unpack it locally, and build the $\le$384-token split—**23,955** training, **43** validation, and **137** test complexes with zero parent-PDB overlap across splits:
+
+```bash
+python scripts/prepare_spindr_ligand_binder.py \
+  --raw-dir /path/to/spindr/extracted \
+  --output-dir data/spindr/processed_le384
+```
+
+Then set `SPINDR_DATA_DIR=./data/spindr/processed_le384` in `.env` before launching `paper-appendix-spindr-ligand-binder` training or `scripts/evaluate_spindr_ligand_binder.py`.
+
+---
+
+## Dataset Licenses
+
+| Dataset | License / Usage Terms |
+| --- | --- |
+| **OMol25** and **OMat24** | CC BY 4.0 |
+| **QM9** | CC0 |
+| **MP20** | Materials Project and upstream redistribution terms |
+| **GEOM-Drugs** | CC0 |
+| **SCOPe / ASTRAL** | Upstream SCOPe terms (underlying PDB coordinates are CC0) |
+| **SPINDR** | CC BY 4.0 on Zenodo (underlying PDB structures are CC0 1.0) |
+| **LeMat-Bulk** | CC BY 4.0 |
+
+Consult the dataset-license table in the ICLR 2027 manuscript and each dataset's official upstream card for complete attribution and reuse conditions.

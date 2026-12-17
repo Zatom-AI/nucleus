@@ -13,9 +13,23 @@ model_revision:      c6c7958d63f5f2f1f0fed0bb9462316f8ccceea6
 num_loops:           3               # ESMFold2 trunk loops (accuracy vs. speed)
 num_sampling_steps:  50              # diffusion sampling steps
 num_samples:         1               # independent diffusion samples per sequence
+write_pae:           false           # save matching PAE + token/frame metadata
+score_ipsae2:        false           # predict_complex(); implies write_pae, needs zevals[ipsae2]
+ipsae2_all_pairs:    false           # include noncontacting interfaces when explicitly enabled
 seed:                0               # base seed; sample i uses seed + i
 device:              null            # null = cuda if available, else cpu
 # No dtype knob: ESMFold2 loads fp32 master weights and autocasts to bf16
 # internally. Casting the weights to bf16 breaks folding (fp32 processor
 # inputs vs bf16 Linear weights). ~24 GB of weights → use an 80 GB GPU.
 tmp_dir:             /tmp/zevals/esmfold2
+
+# ipSAE2 TM scales follow the scored molecule in each direction (angstroms).
+# Protein null keeps the length-dependent scale; RNA 2.0 restores the old default.
+ipsae2_d0_by_type:
+  protein: null
+  rna: 1.5
+  dna: 2.0
+  nucleic_acid: 2.0
+  ligand: 2.0
+  ion: 2.0
+ipsae2_protein_min_d0: 1.0

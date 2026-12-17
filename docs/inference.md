@@ -1,51 +1,79 @@
-# Inference with Zatom-2
+# Inference and Property Prediction with Zatom-2
 
-Install the monorepo using the root README. Run examples from its root.
+This guide walks through everything you can run with a pretrained Zatom-2 model—from generating brand-new molecules, crystals, and proteins to predicting 3D coordinates for a known formula, estimating physical energies and atomic forces in a single pass, and scoring generated structures.
 
-## Checkpoints
+Install the repository first by following the [root README](../README.md), and run all commands below from the repository root. If you prefer calling Zatom-2 directly from Python code, browse the copy-paste recipes in our [Python API reference](https://zatom-ai.github.io/nucleus/api.html).
+
+**In this guide:**
+[Downloading Checkpoints](#downloading-checkpoints) ·
+[Generating Molecules, Crystals, and Proteins](#generating-molecules-crystals-and-proteins) ·
+[Predicting 3D Structure from Composition](#predicting-3d-structure-from-composition) ·
+[Predicting Energies and Forces](#predicting-energies-and-forces) ·
+[Attaching Energies and Forces to Generated Structures](#attaching-energies-and-forces-to-generated-structures) ·
+[Scoring Generated Outputs](#scoring-generated-outputs)
+
+---
+
+## Downloading Checkpoints
+
+All 25 released ICLR 2027 models can be browsed and downloaded with the `nucleus` command-line tool. Every checkpoint is verified against its expected SHA-256 fingerprint in the [checkpoint registry](../src/nucleus/inference_engines/checkpoint_registry.py) so corrupted or mismatched files are caught immediately.
 
 ```bash
 nucleus list-available
 nucleus install zatom2
 ```
 
-The short name `zatom2` aliases
-`zatom2-table1-zatom2-l-joint-properties-ablation`. There are 27 distinct paper
-checkpoints, each with a SHA-256 in the
-[registry](../src/nucleus/inference_engines/checkpoint_registry.py). `install all`
-downloads all 27 (many gigabytes); the default example needs only one.
-Hub filenames retain their published directory names. `hf auth login` is needed
-only for restricted repositories; see [release status](release_status.md).
+The short alias `zatom2` installs our flagship 270M multitask model (`zatom2-table1-zatom2-l-joint-properties-ablation`). Avoid running `nucleus install all` unless you truly need every paper checkpoint—downloading all 25 models takes many gigabytes of disk space, whereas the examples below need only one. Hub files preserve their published folder names, and `hf auth login` is only required for gated external repositories (see [release status](release_status.md)).
 
-To use another disk, set the search path in the inference shell too:
+### Storing weights in a custom directory
+
+By default, weights are saved in `~/.nucleus/checkpoints`. If you prefer to keep them on a shared scratch volume or external drive, pass `--checkpoint-dir` during download and export `NUCLEUS_CHECKPOINT_DIRS` in any shell where you run inference:
 
 ```bash
 export NUCLEUS_CHECKPOINT_DIRS=/path/to/checkpoints
 nucleus install zatom2 --checkpoint-dir "$NUCLEUS_CHECKPOINT_DIRS"
 ```
 
-`ckpt_path` accepts a registered name or a local checkpoint path. No training
-data download is needed for inputless generation. Property normalization values
-are bundled, so published checkpoints do not require the author's data paths.
+Wherever a command accepts `ckpt_path`, you may provide either a registered checkpoint name or a direct path to a local `.ckpt` file. Generating structures from scratch does not require downloading any training datasets; physical normalization statistics are bundled inside the published checkpoints so they never depend on author-specific paths.
 
-## Molecules, materials, and proteins
+---
+
+## Generating Molecules, Crystals, and Proteins
+
+Generating a small molecule, a periodic crystal, or a protein fold uses the same `zatom2 design` command—only the input blueprint (JSON file) and, for proteins, the transferred checkpoint change:
 
 ```bash
+# Generate a small molecule using the flagship model
 zatom2 design inputs=models/zatom2/docs/examples/demo.json out_dir=logs/molecule
+
+# Generate a periodic crystal using the same flagship model
 zatom2 design inputs=models/zatom2/docs/examples/material.json out_dir=logs/material
+
+# Download the SCOPe-2k protein model and generate a protein fold
 nucleus install zatom2-table3-scope-from-joint-properties-force-conditioned
 zatom2 design \
   ckpt_path=zatom2-table3-scope-from-joint-properties-force-conditioned \
   inputs=models/zatom2/docs/examples/protein.json out_dir=logs/protein
 ```
 
-The model generates CIF files and prediction metadata beneath `out_dir`.
-`n_batches=4` generates four batches per input. `diffusion_batch_size` controls
-samples per input; `inference_batch_size` controls independent inputs per GPU.
-Set `dump_trajectories=true` to retain the denoising trajectory and
-`skip_existing=false` to regenerate existing outputs. Trajectories can be large.
+Beyond the flagship model and the Base protein model above, the ICLR 2027 release includes specialized checkpoints you can drop into `ckpt_path`:
 
-The demo is a smoke example. Paper generation uses frozen request manifests:
+- **Rebalanced Base multitask model:** `zatom2-table9-joint-properties-mat10-1-1` (Configuration V continued with restored crystal-geometry weights) and its stronger SCOPe-2k protein transfer model (`zatom2-table11-scope-from-joint-properties-force-conditioned-mat10-1-1`).
+- **Standalone benchmark models:** drug-like molecule generation on GEOM-Drugs (`zatom2-table2-geom-drugs-unconditional`) and crystal structure prediction on MP20 (`zatom2-table20-mp20-structure-prediction`).
+- **Drug-binding protein pockets:** ligand-conditioned binder design on SPINDR (`zatom2-table24-spindr-from-joint-properties-force-conditioned`).
+
+### Common generation options
+
+Each run writes generated `.cif` structure files alongside `.json` metadata files beneath `out_dir`. You can tailor batching and saved artifacts directly on the command line:
+
+- `n_batches=4` repeats generation for four batches per input specification.
+- `diffusion_batch_size` sets how many samples are generated per input in a single pass, while `inference_batch_size` controls how many independent inputs share a GPU at once.
+- `dump_trajectories=true` saves the intermediate denoising steps alongside the finished structure (keep in mind that full trajectories can consume substantial disk space).
+- `skip_existing=false` forces the CLI to regenerate structures even when output files already exist.
+
+### Paper generation with force guidance
+
+The demo manifests above are lightweight smoke checks. To reproduce the paper's full molecular generation runs with force conditioning—steering samples more strongly toward a requested level of physical strain via force-only classifier-free guidance—use one of the frozen request manifests:
 
 ```bash
 zatom2 design ckpt_path=zatom2 \
@@ -54,22 +82,23 @@ zatom2 design ckpt_path=zatom2 \
   inference_sampler.cfg_scale=2.0
 ```
 
-The standard paper sampler uses EMA weights, 200 steps, two denoiser passes,
-step scale 1.5, noise scale 1.003, schedule exponent 7, and churn 0.6. QM9/MP20
-uses its dedicated 100-step, no-guidance evaluation protocol.
+> [!NOTE]
+> The standard paper sampling recipe uses smoothed exponential moving average (EMA) weights, 200 refinement steps, two denoiser recycling passes, a step scale of `1.5`, a noise scale of `1.003`, a schedule exponent of `7`, and churn of `0.6`. The separate QM9/MP20 Table 2 benchmark uses a dedicated 100-step, unguided protocol.
 
-## Structure prediction
+---
 
-Structure prediction generates 3D coordinates while keeping the chemical composition and elemental identities fixed from an input structure. In the input JSON specification, this corresponds to:
+## Predicting 3D Structure from Composition
 
-- `select_fixed_atoms: false` (atomic coordinates are initialized from noise and diffused).
-- `select_unfixed_sequence: false` (composition and atom types are preserved from the input structure).
+In structure prediction mode, Zatom-2 starts from random 3D coordinates and builds a realistic spatial arrangement while keeping every atom's chemical identity fixed to an input structure. Inside an input JSON manifest, two flags enable this mode:
 
-Relative paths in `input` are automatically resolved relative to the directory containing the JSON manifest.
+- `select_fixed_atoms: false` tells Zatom-2 to initialize atomic coordinates from noise and refine them into place.
+- `select_unfixed_sequence: false` tells Zatom-2 to preserve the exact chemical composition and element identities from the input file.
 
-### Material structure prediction
+Any relative file path in `input` is resolved automatically relative to the folder containing the JSON manifest.
 
-Predict coordinates for a single material structure:
+### Crystal structure prediction
+
+To predict the 3D geometry of a single inorganic material:
 
 ```bash
 zatom2 design ckpt_path=zatom2 \
@@ -77,7 +106,7 @@ zatom2 design ckpt_path=zatom2 \
   out_dir=logs/structure_prediction/omat24_single
 ```
 
-The manifest specifies the input CIF, contig, and selection flags:
+The manifest names the input CIF, specifies which region to predict (`contig`), sets the coordinate and sequence flags, and optionally supplies a target force level:
 
 ```json
 {
@@ -92,7 +121,7 @@ The manifest specifies the input CIF, contig, and selection flags:
 }
 ```
 
-To run a specific target from the 500-sample test cohort:
+To run one specific structure out of the 500-target OMat24 benchmark manifest, pass `json_keys_subset`:
 
 ```bash
 zatom2 design ckpt_path=zatom2 \
@@ -101,9 +130,9 @@ zatom2 design ckpt_path=zatom2 \
   out_dir=logs/structure_prediction/omat24_500
 ```
 
-### Molecule structure prediction
+### Molecular structure prediction
 
-Predict coordinates for molecular structures from the 500-target validation cohort:
+Predicting 3D conformers from the 500-target OMol25 validation cohort works the same way:
 
 ```bash
 zatom2 design ckpt_path=zatom2 \
@@ -112,7 +141,7 @@ zatom2 design ckpt_path=zatom2 \
   out_dir=logs/structure_prediction/omol25_500
 ```
 
-Molecular inputs provide `total_charge` and `spin_multiplicity` in addition to coordinate and sequence flags:
+Molecular manifests additionally declare electronic state—net charge and spin multiplicity—alongside the coordinate and sequence flags:
 
 ```json
 {
@@ -128,7 +157,7 @@ Molecular inputs provide `total_charge` and `spin_multiplicity` in addition to c
 }
 ```
 
-By default, molecule structure prediction perceives covalent bonds on the fly via Open Babel (`bond_sidecar_path=null`). To reproduce the exact paper benchmark using precomputed reference bonds from LMDB sidecars, supply `bond_sidecar_path`:
+By default, molecular structure prediction infers covalent bonds on the fly with Open Babel (`bond_sidecar_path=null`). When reproducing the exact paper benchmark with precomputed reference bonds stored in our companion LMDB database, pass `bond_sidecar_path`:
 
 ```bash
 zatom2 design ckpt_path=zatom2 \
@@ -138,41 +167,37 @@ zatom2 design ckpt_path=zatom2 \
   out_dir=logs/structure_prediction/omol25_500
 ```
 
-## MLIP energy and force prediction
+---
 
-Zatom-2 can evaluate Machine Learning Interatomic Potential (MLIP) total potential energy and per-atom forces for fixed input structures without running diffusion rollout. In the input JSON specification, MLIP inference is specified by:
+## Predicting Energies and Forces
 
-- `select_fixed_atoms: true` (coordinates are fixed; no noise is added).
-- `select_unfixed_sequence: false` (composition and atom types are fixed).
-- Alternatively, `"atomistic_property_task": "mlip"` can be explicitly set under `extra`.
+Zatom-2 can also act as a Machine Learning Interatomic Potential (MLIP), estimating the total potential energy of an existing 3D structure and the physical force vector acting on every atom. In your JSON manifest, signal this mode with:
 
-When these flags are present, the inference engine bypasses generative sampling entirely and executes a single clean-endpoint evaluation through the shared transformer backbone at flow-matching $t=1$.
+- `select_fixed_atoms: true` (hold the input 3D coordinates completely fixed with no added noise).
+- `select_unfixed_sequence: false` (keep every atom's element identity fixed).
+- Alternatively, explicitly set `"atomistic_property_task": "mlip"` inside the `extra` dictionary.
 
-### Material MLIP prediction
+When these settings are active, Zatom-2 bypasses iterative generation altogether and runs a single clean forward pass through the shared Transformer at the endpoint of the flow schedule ($t=1$).
 
-Evaluate energy and forces on a material structure:
+### Evaluating crystals and molecules
 
 ```bash
+# Predict energy and atomic forces for a crystal from OMat24
 zatom2 design ckpt_path=zatom2 \
   inputs=models/zatom2/docs/examples/omat24_rattled_300_energy_force_prediction_500.json \
   json_keys_subset=omat24_rattled_300_test_000 \
   out_dir=logs/mlip/omat24
-```
 
-### Molecule MLIP prediction
-
-Evaluate energy and forces on a molecular structure:
-
-```bash
+# Predict energy and atomic forces for a molecule from OMol25
 zatom2 design ckpt_path=zatom2 \
   inputs=models/zatom2/docs/examples/omol25_geom_orca6_energy_force_prediction_500.json \
   json_keys_subset=omol25_geom_orca6_val_force_sample_000 \
   out_dir=logs/mlip/omol25
 ```
 
-### Inspecting outputs and comparing against ground truth
+### Reading outputs and comparing against quantum-chemistry references
 
-For each input, the model writes the structure CIF and a prediction metadata JSON to `out_dir`. Predicted physical properties are stored under `"atomistic_properties"`:
+For each structure, Zatom-2 saves the `.cif` file and a metadata `.json` file under `out_dir`, storing physical predictions under `"atomistic_properties"`:
 
 ```json
 {
@@ -186,34 +211,35 @@ For each input, the model writes the structure CIF and a prediction metadata JSO
 }
 ```
 
-The example manifests embed authoritative DFT reference values under `extra` (`energy_gt_eV` and `forces_gt_eV_per_angstrom`). You can score predictions against these references using the evaluation script:
+The bundled example manifests also carry authoritative Density Functional Theory (DFT) reference values inside `extra` (`energy_gt_eV` and `forces_gt_eV_per_angstrom`). You can compare Zatom-2's predictions directly against those quantum-chemistry references:
 
 ```bash
 python scripts/compare_atomistic_property_predictions.py logs/mlip/omat24/*.json
 ```
 
-This prints a JSON summary reporting:
-- `energy_error_eV` (predicted minus reference energy)
-- `force_mae_eV_per_angstrom` (mean absolute error of force vector components)
-- `force_rmse_eV_per_angstrom` (root mean square error of force components)
-- `force_mean_cosine_alignment` (cosine similarity between predicted and reference force vectors)
+The script prints a JSON summary covering four physical error checks:
 
-## Attaching energy and force predictions to generated samples
+- `energy_error_eV` — signed difference between predicted and reference total energy.
+- `force_mae_eV_per_angstrom` — average absolute error across individual Cartesian force components.
+- `force_rmse_eV_per_angstrom` — root-mean-square error across force components (more sensitive to large outliers).
+- `force_mean_cosine_alignment` — average directional agreement between predicted and reference force vectors.
 
-Checkpoints with joint-property prediction heads enabled (such as `zatom2`, which aliases `zatom2-table1-zatom2-l-joint-properties-ablation`, or `zatom2-table3-scope-from-joint-properties-force-conditioned`) can automatically compute physical energies and forces for newly generated structures at the final denoising step.
+---
 
-### Requirements for property attachment
+## Attaching Energies and Forces to Generated Structures
 
-1. **Compatible checkpoint**: The checkpoint must include trained property heads (`atomistic_property_prediction_enabled: true`). Generative-only ablation checkpoints do not predict properties.
-2. **Force conditioning must NOT be active**: If the input specification conditions on target force statistics (`has_mean_force_norm: true` or `has_force_rms_p95: true`), property reconstruction is deliberately disabled to avoid circular conditioning and information leakage. **Omit force statistics or set `has_mean_force_norm: false`** to enable property prediction on generated structures.
-3. **Molecular charge and spin**: Molecule generation requests must include integer `total_charge` (e.g., `0`) and positive integer `spin_multiplicity` (e.g., `1`).
-4. **Atom type handling**:
-   - For **unconditional generation**, atom types are softly predicted during denoising, and property reconstruction uses masked mode (`atom_type_logits_I`) to weight elemental reference energies.
-   - For **structure prediction**, atom types are known from the input structure, and property reconstruction uses known elemental references (`ref_element`).
+Models trained with energy and force heads—such as our flagship `zatom2` checkpoint (`zatom2-table1-zatom2-l-joint-properties-ablation`) or `zatom2-table3-scope-from-joint-properties-force-conditioned`—can automatically report physical energy and atomic forces for newly generated structures at the final refinement step.
+
+> [!IMPORTANT]
+> **Keep four requirements in mind when attaching properties during generation:**
+> 1. **Use a property-enabled checkpoint:** The model must have trained energy and force heads (`atomistic_property_prediction_enabled: true`). Generative-only ablation checkpoints cannot output physical properties.
+> 2. **Leave force conditioning turned off:** If an input requests a target force statistic (`has_mean_force_norm: true` or `has_force_rms_p95: true`), Zatom-2 intentionally disables simultaneous property readout so it never feeds the target force back into its own prediction. Omit force fields or set `has_mean_force_norm: false` to attach energies and forces during generation.
+> 3. **Provide molecular charge and spin:** Molecular generation manifests must specify an integer `total_charge` (for example, `0`) and a positive integer `spin_multiplicity` (for example, `1`).
+> 4. **How elemental reference energies are combined:** During unconditional generation, element types are still soft predictions at the end of sampling, so Zatom-2 weights elemental reference energies by the predicted atom-type probabilities (`atom_type_logits_I`). During structure prediction, element identities are already known from the input, so exact elemental references (`ref_element`) are used instead.
 
 ### Unconditional generation with attached properties
 
-Create an input JSON without force-conditioning fields:
+Write a manifest without force-conditioning fields:
 
 ```json
 {
@@ -225,17 +251,17 @@ Create an input JSON without force-conditioning fields:
 }
 ```
 
-Run generation:
+Then run generation as usual:
 
 ```bash
 zatom2 design ckpt_path=zatom2 inputs=my_unconditional_molecule.json out_dir=logs/unconditional_properties
 ```
 
-The output JSON `<sample_name>.json` will contain `"atomistic_properties"` with `energy_eV` and `forces_eV_per_angstrom` alongside the generated `.cif` coordinates.
+The resulting `<sample_name>.json` file will include `"atomistic_properties"` (`energy_eV` and `forces_eV_per_angstrom`) right alongside the generated `.cif` coordinates.
 
 ### Structure prediction with attached properties
 
-To attach energy and force predictions to structure prediction samples, ensure `has_mean_force_norm` is omitted or `false`:
+To attach energies and forces to predicted 3D structures, leave `has_mean_force_norm` out or set it to `false`:
 
 ```json
 {
@@ -249,17 +275,15 @@ To attach energy and force predictions to structure prediction samples, ensure `
 }
 ```
 
-Run structure prediction:
-
 ```bash
 zatom2 design ckpt_path=zatom2 inputs=my_structure_prediction.json out_dir=logs/structure_properties
 ```
 
-The resulting `<sample_name>.json` metadata file includes both the structure generation metrics and the decoded `atomistic_properties`.
+Each `<sample_name>.json` output records both the generation metadata and the decoded `atomistic_properties`.
 
-### Post-hoc property evaluation on existing CIFs
+### Evaluating energies and forces on already-generated CIFs
 
-If structures were previously generated with force conditioning, or come from another workflow, you can attach MLIP properties post-hoc without re-running generative diffusion. Simply point an MLIP specification to the generated CIF:
+If you generated structures earlier with force conditioning enabled—or produced geometries with an external tool—you can still evaluate their energies and forces afterward without repeating generation. Point a fixed-coordinate manifest at the existing CIF:
 
 ```json
 {
@@ -272,15 +296,17 @@ If structures were previously generated with force conditioning, or come from an
 }
 ```
 
-And run `zatom2 design`:
-
 ```bash
 zatom2 design ckpt_path=zatom2 inputs=post_hoc_eval.json out_dir=logs/post_hoc_mlip
 ```
 
-This evaluates the exact generated geometry in a single $t=1$ forward pass and writes `<sample_name>.json` with the predicted energy and forces.
+Zatom-2 evaluates the exact coordinates in a single $t=1$ forward pass and writes `<sample_name>.json` with the predicted energy and forces.
 
-## Score generated samples
+---
+
+## Scoring Generated Outputs
+
+To run the paper's full generation and structure-prediction evaluation pipelines—saving individual samples, audit manifests, and aggregate metrics—use `zatom2 evaluate-generation`:
 
 ```bash
 zatom2 evaluate-generation ckpt_path=zatom2 out_dir=logs/evaluation/omol25 \
@@ -289,18 +315,13 @@ zatom2 evaluate-generation ckpt_path=zatom2 out_dir=logs/evaluation/omat24 \
   evaluation=omat24_unconditional
 ```
 
-These commands need the training-reference fingerprints and external AFD/UMA
-oracles described in [data preparation](data.md). They save individual samples,
-manifests, and computed metrics. `evaluation=omol25_structure_prediction` and
-`evaluation=omat24_structure_prediction` use the included 500-target manifests;
-set `evaluation.expected_num_samples=500` for these protocols.
+These full benchmark commands require the training-set novelty references and external AFD and UMA oracles described in the [data preparation guide](data.md). For the included 500-target structure prediction benchmarks, select `evaluation=omol25_structure_prediction` or `evaluation=omat24_structure_prediction` and pass `evaluation.expected_num_samples=500`.
 
-Energy/force evaluation streams the original validation shards:
+To score energy and force accuracy directly over the full validation shards, export `OMOL25_VAL_DIR` and `OMAT24_VAL_DIR` and run:
 
 ```bash
 zatom2 evaluate-mlip ckpt_path=zatom2 out_dir=logs/evaluation/mlip
 ```
 
-Set `OMOL25_VAL_DIR` and `OMAT24_VAL_DIR` first. GPU execution and the complete
-datasets are required for full-paper evaluation. `evaluation.max_examples_per_domain=10`
-is a pipeline smoke check, not a reproduction result.
+> [!TIP]
+> Reproducing the full paper numbers requires a GPU and the complete validation datasets. If you only want to verify that your local pipeline runs cleanly end-to-end, add `evaluation.max_examples_per_domain=10` as a quick smoke test—just do not treat those ten-sample figures as benchmark results.

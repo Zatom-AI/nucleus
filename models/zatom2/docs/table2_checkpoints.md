@@ -1,15 +1,14 @@
-# Download the Table 2 LeMat-GenBench checkpoints
+# Downloading External Oracle Weights for Table 2
 
-Run these commands from the Nucleus repository root with network access, before
-starting evaluation. They populate the caches used by the pinned LeMat
-environment without loading models onto a GPU or changing installed packages.
-The model identities and hashes below are enforced by the
-[adapter](../../zevals/src/zevals/materials/lematgenbench.py).
+The crystal half of Zatom-2's Table 2 benchmark scores generated materials using an ensemble of three independent neural force fields—**ORB**, **MACE**, and **UMA**—inside LeMat-GenBench. Run the commands in this guide from the Nucleus repository root on a machine with internet access *before* submitting offline evaluation jobs.
 
-## Environment and cache paths
+Each command populates the exact local cache expected by the isolated LeMat environment without requiring a GPU or altering any installed packages. Our [LeMat-GenBench adapter](../../zevals/src/zevals/materials/lematgenbench.py) enforces every model identity and SHA-256 fingerprint listed below so crystal stability scores stay strictly comparable across runs.
 
-First prepare the isolated LeMat environment as described in the
-[Table 2 guide](table2_evaluation.md). Set its actual installation path:
+---
+
+## Step 1: Configure Environment and Cache Paths
+
+First create the isolated Python 3.11 LeMat-GenBench environment by following the [Table 2 evaluation guide](table2_evaluation.md), then point these variables to its installation folder and your cache root:
 
 ```bash
 export ZEVALS_LEMAT_GENBENCH_REPO="/path/to/lemat-genbench-table2"
@@ -18,19 +17,16 @@ export CACHED_PATH_CACHE_ROOT="$HOME/.cache/cached_path-table2"
 mkdir -p "$CACHED_PATH_CACHE_ROOT"
 ```
 
-Keep these variables exported when launching evaluation. On shared clusters,
-choose persistent cache directories that support file locking and are accessible
-to all evaluation workers. Optional `HF_DATASETS_CACHE`, `HF_HUB_CACHE`, and
-`HF_XET_CACHE` variables relocate the benchmark reference caches.
+Keep these environment variables exported whenever you launch evaluation. On shared clusters, place caches on persistent storage that supports file locking and is visible to all compute workers. You can also redirect Hugging Face benchmark reference caches with `HF_DATASETS_CACHE`, `HF_HUB_CACHE`, and `HF_XET_CACHE`.
 
-The pinned MACE loader uses `~/.cache/mace`; the pinned FAIRChem loader passes
-`~/.cache/fairchem` explicitly to Hugging Face. `HF_HUB_CACHE` does not redirect
-that FAIRChem argument. Prepare these caches before running offline workers.
+> [!IMPORTANT]
+> **Watch out for hardcoded cache paths in MACE and FAIRChem:** The pinned MACE loader always looks under `~/.cache/mace`, and the pinned FAIRChem loader explicitly passes `~/.cache/fairchem` to Hugging Face—meaning `HF_HUB_CACHE` does *not* redirect UMA's download path. Populate both locations before running offline workers.
 
-## ORB
+---
 
-Use `cached_path`, rather than downloading to an arbitrary filename, to create
-the URL/ETag cache layout that the ORB loader expects:
+## Step 2: Cache and Verify ORB (~102 MB)
+
+Download `orb_v3_conservative_inf_omat` through `cached_path` rather than saving it manually to an arbitrary filename, so ORB finds the exact URL and ETag cache directory layout it expects:
 
 ```bash
 "$LEMAT_PYTHON" - <<'PY'
@@ -52,12 +48,11 @@ print(f"ORB verified: {path} ({path.stat().st_size} bytes)")
 PY
 ```
 
-This is `orb_v3_conservative_inf_omat`, approximately 102 MB.
+---
 
-## MACE
+## Step 3: Cache and Verify MACE (~79 MB)
 
-Select `medium-mpa-0` explicitly; `medium` identifies a different checkpoint.
-The loader reuses an existing download when available:
+Request `medium-mpa-0` explicitly—passing plain `medium` fetches a different model. If the checkpoint is already cached (typically at `~/.cache/mace/macempa0mediummodel`), MACE reuses it automatically:
 
 ```bash
 "$LEMAT_PYTHON" - <<'PY'
@@ -75,14 +70,11 @@ print(f"MACE verified: {path} ({path.stat().st_size} bytes)")
 PY
 ```
 
-The checkpoint is approximately 79 MB. Its usual cache filename is
-`~/.cache/mace/macempa0mediummodel`.
+---
 
-## UMA and its atomic reference file
+## Step 4: Cache and Verify UMA and Its Atomic References
 
-The account must have access to the gated
-[`facebook/UMA`](https://huggingface.co/facebook/UMA) repository. Use the working
-Hugging Face CLI in Nucleus, rather than an unrelated `hf` on `PATH`:
+Downloading **UMA** requires approved Hugging Face access to the gated [`facebook/UMA`](https://huggingface.co/facebook/UMA) repository. Use the Hugging Face CLI bundled inside Nucleus (`.venv/bin/hf`) rather than an unrelated `hf` binary elsewhere on your `PATH`:
 
 ```bash
 .venv/bin/hf auth whoami
@@ -97,10 +89,9 @@ Hugging Face CLI in Nucleus, rather than an unrelated `hf` on `PATH`:
     --cache-dir "$HOME/.cache/fairchem"
 ```
 
-Both files are required by FAIRChem's `uma-s-1` loader. The Table 2 adapter pins
-its Hugging Face requests to this revision and uses the `omat` task. Do not
-substitute `main` or a newer UMA model. Verify the download from the isolated
-environment, using only local files:
+FAIRChem's `uma-s-1` loader needs both files, and our Table 2 adapter pins requests to this exact revision using the `omat` task head. Do not substitute `main` or a newer UMA release.
+
+Confirm that the isolated LeMat environment can read and hash-verify both files completely offline:
 
 ```bash
 "$LEMAT_PYTHON" - <<'PY'
@@ -124,15 +115,11 @@ for filename in ("checkpoints/uma-s-1.pt", "references/iso_atom_elem_refs.yaml")
 PY
 ```
 
-## Use the prepared caches
+---
 
-Restart a worker that was launched before setting `CACHED_PATH_CACHE_ROOT`;
-exporting it in another shell cannot change the running worker's environment.
-Keep the same checkpoint identities, scoring configuration, and output
-directory to reuse completed CHGNet/LeMat progress.
+## Using Your Prepared Caches
 
-These steps prepare the three model checkpoints and UMA's atomic references.
-They do not preload the separate LeMat benchmark datasets, hull references, or
-embedding references. Do not enable global Hugging Face offline mode until
-those required reference datasets are also cached at their pinned revisions.
-The [LeMat guide](../../zevals/docs/LeMat-GenBench-guide.md) lists those revisions.
+If you started an evaluation worker before exporting `CACHED_PATH_CACHE_ROOT`, restart that worker—changing environment variables in another terminal will not update an already running process. As long as you keep the same checkpoint identities, scoring settings, and output folder, any completed CHGNet or LeMat progress will be reused cleanly.
+
+> [!NOTE]
+> The commands above prepare only the three neural force-field checkpoints and UMA's isolated-atom energy references. They do **not** pre-download the separate LeMat benchmark datasets, convex-hull phase references, or embedding references. Do not turn on global Hugging Face offline mode until those pinned datasets are cached as well—see the [LeMat-GenBench guide](../../zevals/docs/LeMat-GenBench-guide.md) for their exact revisions.

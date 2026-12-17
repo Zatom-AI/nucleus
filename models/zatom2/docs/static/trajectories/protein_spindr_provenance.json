@@ -1,0 +1,49 @@
+{
+  "checkpoint": "checkpoints/paper-appendix-spindr-row5-zatom2-from-joint-properties-force-conditioned/step-00145000.ckpt",
+  "hub_checkpoint": "paper-ready-checkpoints/paper-table24-spindr-from-joint-properties-force-conditioned/step-00145000.ckpt",
+  "registered_checkpoint": "zatom2-table24-spindr-from-joint-properties-force-conditioned",
+  "seed": 123160287,
+  "input": {
+    "spindr_test_0112": {
+      "contig": "132-132",
+      "input": "data/spindr/processed_le384/ligand_cifs/test/7k5m__1__1.B__1.I.cif",
+      "ligand": "LA0"
+    }
+  },
+  "sampling": {
+    "num_timesteps": 200,
+    "center_option": "motif",
+    "step_scale": 1.5,
+    "gamma_0": 0.6
+  },
+  "export": {
+    "raw_frames": 199,
+    "display_frames": {
+      "final": 1,
+      "denoised": 200,
+      "noisy": 200
+    },
+    "frame_order": "Generated endpoint first, then every saved sampler state from final to initial; played in reverse.",
+    "coordinate_processing": "Virtual atom14 slots removed; generated protein coordinates stored at native float32 precision without alignment or relaxation.",
+    "noisy_ligand": "Fixed ligand restored from conditioning coordinates; upstream scaled-state display export also scales the motif, unlike the model flow adapter.",
+    "atom_identities": "Final predicted identities held constant across frames, as in the SCOPe viewer.",
+    "upstream_frame_cap": "Disabled for this run: _reshape_trajectory returns traj.flip(0).cpu().numpy().",
+    "ligand_fixed": true,
+    "atoms_per_frame": 897,
+    "ligand_heavy_atoms": 26,
+    "format": "mmCIF text, matching the other project-page trajectories",
+    "coordinate_text_precision": "Nine significant digits; exact native float32 round trip verified"
+  },
+  "raw_trajectory_sha256": {
+    "inputs_spindr_test_0112_0_denoised_model_0.cif.gz": "c317d225d25cb3e7a6836bb19d0e1d3e1124368364423c4f5b1b9de62c4e9fec",
+    "inputs_spindr_test_0112_0_noisy_model_0.cif.gz": "c7b688f91a0ef19c5de4042e2369faefa4bc7124a8111f17697fad19159903ae"
+  },
+  "assets_sha256": {
+    "protein_spindr_denoised.cif": "3ae7ae488f65197b7d69ad4cf2151f3f0c2cb241dbf672805666006eb2bed290",
+    "protein_spindr_final.cif": "8b6cf367aefc2b0f03df9a3bb0282412852a77b56de386f8f08f5c15cadff274",
+    "protein_spindr_noisy.cif": "e7e964b8c1cfc0b811dfccbfd76015808ece85e0f8db62e7ca5eb74962cda272"
+  },
+  "generation": {
+    "code_commit": "fc223b80f015e13beea6b00e8e04504577a43558"
+  }
+}

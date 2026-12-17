@@ -214,12 +214,17 @@ def install(
         nucleus install zatom2-table1-ablation
         nucleus install zatom2-table1-joint-ablation
         nucleus install zatom2-table1-zatom2-l-joint-properties-ablation
+        nucleus install zatom2-table2-geom-drugs-unconditional
         nucleus install zatom2-table2-qm9-mp20-unconditional-no-force-ablation
         nucleus install zatom2-table3-scope-no-pretraining
         nucleus install zatom2-table3-scope-from-joint-force-conditioned
         nucleus install zatom2-table3-scope-from-joint-properties-force-conditioned
         nucleus install zatom2-table3-scope-from-joint-without-force-conditioning
-        nucleus install zatom2-table10-properties-finetune-from-joint-properties
+        nucleus install zatom2-table9-joint-properties-mat10-1-1
+        nucleus install zatom2-table10-properties-finetune-from-joint-properties-epoch240
+        nucleus install zatom2-table11-scope-from-joint-properties-force-conditioned-mat10-1-1
+        nucleus install zatom2-table20-mp20-structure-prediction
+        nucleus install zatom2-table24-spindr-from-joint-properties-force-conditioned
         nucleus install zatom2-figure3-500k-joint-properties-ablation-epoch16
         nucleus install zatom2 --checkpoint-dir ./checkpoints
     """

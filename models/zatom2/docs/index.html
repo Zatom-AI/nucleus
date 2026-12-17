@@ -3,844 +3,1263 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zatom-2: Multitask Pretraining on Atomistic Data for Generative Modeling across Domains</title>
+  <title>Zatom-2: Multitask Pretraining on Atomistic Data for Generative Modeling across Domains (ICLR 2027)</title>
 
-  <!-- Meta tags for social media & academic indexing -->
-  <meta name="description" content="Zatom-2: Unified atomistic foundation model for generative modeling across small molecules, periodic materials, and proteins with multitask pretraining on OMol25 and OMat24.">
-  <meta name="keywords" content="Zatom-2, Atomistic Foundation Models, Flow Matching, OMol25, OMat24, Generative Modeling, MolStar, Protein Design, Materials Science, Quantum Chemistry">
-  <meta name="author" content="Miruna Cretu, Alex Abrudan, Antonia Panescu, Tynan Perez, Rishabh Anand, N. Benjamin Erichson, Michael W. Mahoney, Samuel Blau, Joseph Jacobson, Rafael Gómez-Bombarelli, Rex Ying, Tuomas Knowles, Pietro Lio, Alex Morehead">
+  <!-- Metadata & Academic Indexing -->
+  <meta name="description" content="Zatom-2 (Published at ICLR 2027): One generative AI model pretrained on 5 million molecules and crystals that designs new chemistry, predicts physical energies and forces, and transfers to proteins and drug-binding pockets.">
+  <meta name="keywords" content="Zatom-2, ICLR 2027, AI for Science, Atomistic Foundation Models, Flow Matching, OMol25, OMat24, SPINDR, SCOPe, Generative Modeling, MolStar, Protein Design, Materials Science, Quantum Chemistry">
+  <meta name="author" content="Miruna Cretu, Alex Abrudan, Antonia Panescu, Tynan Perez, Rishabh Anand, N. Benjamin Erichson, Michael W. Mahoney, Samuel Blau, Joseph Jacobson, Rafael Gómez-Bombarelli, Rex Ying, Tuomas Knowles, Pietro Liò, Alex Morehead">
 
-  <!-- OpenGraph / Twitter Cards -->
-  <meta property="og:title" content="Zatom-2: Multitask Pretraining on Atomistic Data for Generative Modeling across Domains">
-  <meta property="og:description" content="Unified generative foundation model unifying molecules, periodic materials, and proteins with multitask flow matching and interatomic potential pretraining.">
+  <!-- OpenGraph / Social Cards -->
+  <meta property="og:title" content="Zatom-2: Multitask Pretraining on Atomistic Data for Generative Modeling across Domains (ICLR 2027)">
+  <meta property="og:description" content="Published at ICLR 2027: One generative model pretrained on 5 million molecules and crystals that transfers across chemistry, materials, and proteins.">
   <meta property="og:image" content="static/images/figure1_architecture.png">
   <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
 
-  <!-- Favicon -->
+  <!-- Favicons -->
   <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="static/images/favicon.png">
   <link rel="shortcut icon" href="static/images/favicon.ico">
   <link rel="apple-touch-icon" sizes="180x180" href="static/images/apple-touch-icon.png">
 
-  <!-- Google Fonts -->
+  <!-- Prevent theme flash before first paint -->
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('zatom2-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
+
+  <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Core Stylesheets -->
-  <link rel="stylesheet" href="static/css/bulma.min.css">
-  <link rel="stylesheet" href="static/css/bulma-carousel.min.css">
-  <link rel="stylesheet" href="static/css/bulma-slider.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
-  <link rel="stylesheet" href="static/css/academicons.min.css">
+  <!-- Stylesheets -->
   <link rel="stylesheet" href="static/css/molstar.css">
   <link rel="stylesheet" href="static/css/index.css">
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <!-- Hero Section -->
-  <section class="hero">
-    <div class="hero-body">
-      <div class="container is-max-desktop has-text-centered">
+  <!-- Sticky Navigation Bar -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a href="#" class="nav-brand" aria-label="Zatom-2 home">
+        <img src="static/images/favicon.svg" alt="" width="28" height="28">
+        <span>Zatom-2</span>
+        <span class="nav-venue-chip">ICLR 2027</span>
+      </a>
 
-        <!-- Venue Badge -->
-        <div class="mb-4">
-          <span class="tag is-info is-light is-medium" style="font-weight: 600;">
-            <i class="fas fa-file-alt mr-2"></i> <a href="https://arxiv.org/abs/2610.11454" target="_blank">arXiv:2610.11454</a>
-          </span>
+      <nav class="nav-links" aria-label="Page sections">
+        <a href="#interactive-demo" class="nav-link">3D Viewer</a>
+        <a href="#abstract" class="nav-link">Overview</a>
+        <a href="#method" class="nav-link">How It Works</a>
+        <a href="#results" class="nav-link">Results</a>
+        <a href="#results" class="nav-link" data-open-tab="panel-protein">Proteins &amp; Pockets</a>
+        <a href="#gallery" class="nav-link">Gallery</a>
+        <a href="#quickstart" class="nav-link">Get Started</a>
+        <a href="api.html" class="nav-link">Python API</a>
+        <a href="#bibtex" class="nav-link">Cite</a>
+      </nav>
+
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme" aria-pressed="false" title="Switch color theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Masthead -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="venue-pill">
+          <span class="venue-dot" aria-hidden="true"></span>
+          <span>Published at ICLR 2027 &middot; International Conference on Learning Representations</span>
         </div>
 
-        <!-- Title -->
-        <h1 class="title publication-title">
-          Zatom-2: Multitask Pretraining on Atomistic Data for Generative Modeling across Domains
+        <h1 class="hero-title">
+          <span class="hero-title-accent">Zatom-2:</span> Multitask Pretraining on Atomistic Data for Generative Modeling across Domains
         </h1>
 
-        <!-- Authors -->
-        <div class="is-size-5 publication-authors mb-2">
-          <span class="author-block">
-            <a href="https://www.cst.cam.ac.uk/people/mtc49" target="_blank">Miruna Cretu</a><sup>* &Dagger; 1</sup>
-            <span class="contribution-pill lead">Lead Author</span>
-          </span>
-          <span class="author-block">
-            Alex Abrudan<sup>&dagger; 1</sup>
-            <span class="contribution-pill comp">Core Computational Contributor</span>
-          </span>
-          <span class="author-block">
-            Antonia Panescu<sup>&dagger; 2</sup>
-            <span class="contribution-pill comp">Core Computational Contributor</span>
-          </span>
-          <span class="author-block">
-            Tynan Perez<sup>&dagger; 3</sup>
-            <span class="contribution-pill comp">Core Computational Contributor</span>
-          </span>
-          <span class="author-block">
-            Rishabh Anand<sup>&dagger; 3</sup>
-            <span class="contribution-pill comp">Core Computational Contributor</span>
-          </span>
-          <span class="author-block">N. Benjamin Erichson<sup>4,5</sup></span>
-          <span class="author-block">Michael W. Mahoney<sup>4,5,6</sup></span>
-          <span class="author-block">Samuel Blau<sup>4</sup></span>
-          <span class="author-block">Joseph Jacobson<sup>3</sup></span>
-          <span class="author-block">Rafael G&oacute;mez-Bombarelli<sup>3</sup></span>
-          <span class="author-block">Rex Ying<sup>2</sup></span>
-          <span class="author-block">Tuomas Knowles<sup>1</sup></span>
-          <span class="author-block">Pietro Lio<sup>1</sup></span>
-          <span class="author-block">
-            <a href="https://amorehead.github.io/" target="_blank">Alex Morehead</a><sup>* &Dagger; 4,5</sup>
-            <span class="contribution-pill senior">Senior Author</span>
-          </span>
-        </div>
-
-        <!-- Affiliations -->
-        <div class="is-size-6 publication-affiliations mb-3">
-          <span class="author-block"><sup>1</sup> University of Cambridge</span> &bull;
-          <span class="author-block"><sup>2</sup> Yale University</span> &bull;
-          <span class="author-block"><sup>3</sup> MIT</span> &bull;
-          <span class="author-block"><sup>4</sup> Lawrence Berkeley National Laboratory</span> &bull;
-          <span class="author-block"><sup>5</sup> ICSI</span> &bull;
-          <span class="author-block"><sup>6</sup> UC Berkeley</span>
-        </div>
-
-        <!-- Footnote -->
-        <div class="author-notes mb-4">
-          <p class="mb-1">
-            <span><sup>*</sup> <strong>Equal contribution:</strong> Miruna Cretu (Lead Author) &bull; Alex Morehead (Senior Author)</span>
-          </p>
-          <p class="mb-1">
-            <span><sup>&dagger;</sup> <strong>Equal core computational contributors:</strong> Alex Abrudan &bull; Antonia Panescu &bull; Tynan Perez &bull; Rishabh Anand</span>
-          </p>
-          <p>
-            <span><sup>&Dagger;</sup> <strong>Corresponding authors:</strong> Miruna Cretu (<code>mtc49@cam.ac.uk</code>) &bull; Alex Morehead (<code>acmwhb@lbl.gov</code>)</span>
-          </p>
-        </div>
-
-        <!-- Publication Links -->
-        <div class="publication-links">
-          <div>
-            <a href="https://arxiv.org/abs/2610.11454" class="button is-dark is-rounded" target="_blank">
-              <span class="icon"><i class="ai ai-arxiv"></i></span>
-              <span>arXiv</span>
-            </a>
-            <a href="https://github.com/Zatom-AI/nucleus" class="button is-dark is-rounded" target="_blank">
-              <span class="icon"><i class="fab fa-github"></i></span>
-              <span>Code (GitHub)</span>
-            </a>
-            <a href="https://huggingface.co/Zatom-AI/Zatom-2" class="button is-dark is-rounded" target="_blank">
-              <span class="icon"><i class="fas fa-cube"></i></span>
-              <span>Models (Hugging Face)</span>
-            </a>
-          </div>
-          <div>
-            <a href="#interactive-demo" class="button is-primary is-rounded">
-              <span class="icon"><i class="fas fa-cube"></i></span>
-              <span>Interactive MolStar 3D</span>
-            </a>
-            <a href="#results" class="button is-dark is-rounded">
-              <span class="icon"><i class="fas fa-chart-line"></i></span>
-              <span>Results & Scaling</span>
-            </a>
-            <a href="#bibtex" class="button is-dark is-rounded">
-              <span class="icon"><i class="fas fa-quote-right"></i></span>
-              <span>BibTeX</span>
-            </a>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- Interactive MolStar Trajectory Section -->
-  <section class="molstar-section" id="interactive-demo">
-    <div class="container is-max-desktop">
-      <div class="has-text-centered mb-5">
-        <h2 class="title is-3 is-spaced section-title">
-          Interactive Flow Matching Trajectories
-        </h2>
-        <p class="subtitle is-6 has-text-grey mt-2">
-          Interactive 3D visualization of denoising flow matching sample trajectories generated by Zatom-2.
+        <p class="hero-tagline">
+          One generative AI model pretrained on <strong>5 million molecules and crystals</strong> that designs new 3D structures, predicts physical energies and forces, and transfers cleanly to protein and drug-binding pocket design.
         </p>
-      </div>
 
-      <!-- Viewer Container -->
-      <div class="molstar-container" id="molstar-container">
-        <!-- Viewer Header / Domain Tabs -->
-        <div class="viewer-header">
-          <div class="domain-tabs">
-            <button class="domain-tab-btn is-active" data-domain="molecule">
-              <i class="fas fa-flask"></i> <span>Molecule (OMol25)</span>
-            </button>
-            <button class="domain-tab-btn" data-domain="material">
-              <i class="fas fa-gem"></i> <span>Periodic Material (OMat24)</span>
-            </button>
-            <button class="domain-tab-btn" data-domain="protein">
-              <i class="fas fa-dna"></i> <span>Protein Biomolecule (SCOPe)</span>
-            </button>
+        <div class="author-list" aria-label="Authors">
+          <span class="author-item"><a href="https://www.cst.cam.ac.uk/people/mtc49" target="_blank" rel="noopener noreferrer">Miruna Cretu</a><sup>*,&Dagger;,1</sup></span>
+          <span class="author-item">Alex Abrudan<sup>&dagger;,1</sup></span>
+          <span class="author-item">Antonia Panescu<sup>&dagger;,2</sup></span>
+          <span class="author-item">Tynan Perez<sup>&dagger;,3</sup></span>
+          <span class="author-item">Rishabh Anand<sup>&dagger;,3</sup></span>
+          <span class="author-item">N. Benjamin Erichson<sup>4,5</sup></span>
+          <span class="author-item">Michael W. Mahoney<sup>4,5,6</sup></span>
+          <span class="author-item">Samuel Blau<sup>4</sup></span>
+          <span class="author-item">Joseph Jacobson<sup>3</sup></span>
+          <span class="author-item">Rafael G&oacute;mez-Bombarelli<sup>3</sup></span>
+          <span class="author-item">Rex Ying<sup>2</sup></span>
+          <span class="author-item">Tuomas Knowles<sup>1</sup></span>
+          <span class="author-item">Pietro Li&ograve;<sup>1</sup></span>
+          <span class="author-item"><a href="https://amorehead.github.io/" target="_blank" rel="noopener noreferrer">Alex Morehead</a><sup>*,&Dagger;,4,5</sup></span>
+        </div>
+
+        <div class="affiliations" aria-label="Affiliations">
+          <span><sup>1</sup>University of Cambridge</span>
+          <span><sup>2</sup>Yale University</span>
+          <span><sup>3</sup>MIT</span>
+          <span><sup>4</sup>Lawrence Berkeley National Laboratory</span>
+          <span><sup>5</sup>ICSI</span>
+          <span><sup>6</sup>UC Berkeley</span>
+        </div>
+
+        <div class="author-footnotes">
+          <p><sup>*</sup>Equal contribution: Miruna Cretu (Lead Author) &amp; Alex Morehead (Senior Author). &ensp;<sup>&dagger;</sup>Equal core computational contributors.</p>
+          <p><sup>&Dagger;</sup>Correspondence: <code>mtc49@cam.ac.uk</code> &middot; <code>acmwhb@lbl.gov</code></p>
+        </div>
+
+        <div class="institution-logos" aria-label="Authoring institutions">
+          <a href="https://www.cam.ac.uk/" class="institution-logo-link" target="_blank" rel="noopener noreferrer" title="University of Cambridge">
+            <img src="static/images/logos/cambridge.svg" alt="University of Cambridge" class="institution-logo logo-cambridge" width="567" height="118" decoding="async">
+          </a>
+          <a href="https://www.yale.edu/" class="institution-logo-link" target="_blank" rel="noopener noreferrer" title="Yale University">
+            <img src="static/images/logos/yale.svg" alt="Yale University" class="institution-logo logo-yale" width="502" height="216" decoding="async">
+          </a>
+          <a href="https://www.mit.edu/" class="institution-logo-link" target="_blank" rel="noopener noreferrer" title="Massachusetts Institute of Technology">
+            <img src="static/images/logos/mit.svg" alt="Massachusetts Institute of Technology (MIT)" class="institution-logo logo-mit" width="449" height="252" decoding="async">
+          </a>
+          <a href="https://www.lbl.gov/" class="institution-logo-link" target="_blank" rel="noopener noreferrer" title="Lawrence Berkeley National Laboratory">
+            <img src="static/images/logos/lbnl.svg" alt="Lawrence Berkeley National Laboratory" class="institution-logo logo-lbnl" width="366" height="79" decoding="async">
+          </a>
+          <a href="https://www.icsi.berkeley.edu/" class="institution-logo-link" target="_blank" rel="noopener noreferrer" title="International Computer Science Institute (ICSI)">
+            <img src="static/images/logos/icsi.png" alt="International Computer Science Institute (ICSI)" class="institution-logo logo-icsi" width="993" height="250" decoding="async">
+          </a>
+          <a href="https://www.berkeley.edu/" class="institution-logo-link" target="_blank" rel="noopener noreferrer" title="University of California, Berkeley">
+            <img src="static/images/logos/uc_berkeley.svg" alt="University of California, Berkeley" class="institution-logo logo-ucb" width="215" height="68" decoding="async">
+          </a>
+        </div>
+
+        <div class="action-bar">
+          <a href="https://arxiv.org/abs/2610.11454" class="btn btn-dark" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Paper (arXiv)</span>
+          </a>
+          <a href="https://github.com/Zatom-AI/nucleus" class="btn btn-dark" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.81 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/></svg>
+            <span>Code (GitHub)</span>
+          </a>
+          <a href="https://huggingface.co/Zatom-AI/Zatom-2" class="btn btn-dark" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            <span>25 Checkpoints (HF)</span>
+          </a>
+          <a href="https://pypi.org/project/zatom-nucleus/" class="btn" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <span>PyPI</span>
+          </a>
+          <a href="api.html" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>Python API Docs</span>
+          </a>
+          <a href="#interactive-demo" class="btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>Interactive 3D Viewer</span>
+          </a>
+          <a href="#bibtex" class="btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
+            <span>BibTeX</span>
+          </a>
+        </div>
+
+        <!-- At-a-Glance Highlights -->
+        <div class="metrics-strip" aria-label="Headline highlights">
+          <div class="metric-card" style="--metric-accent: var(--domain-mol);">
+            <div class="metric-value">5M Structures</div>
+            <div class="metric-label">Shared Chemistry &amp; Materials Pretraining</div>
+            <div class="metric-detail">Trained on 4M molecules (OMol25) and 1M crystals (OMat24) to both create 3D shapes and predict energies and forces.</div>
+          </div>
+          <div class="metric-card" style="--metric-accent: var(--domain-prot);">
+            <div class="metric-value">74.8% &rarr; 80.7%</div>
+            <div class="metric-label">Longer-Protein Design Success</div>
+            <div class="metric-detail">Designs realistic proteins longer than any seen in its 2,000-protein training set (vs. 67.8% from scratch &amp; 54.0% for RFdiffusion3).</div>
+          </div>
+          <div class="metric-card" style="--metric-accent: var(--domain-spindr);">
+            <div class="metric-value">1.58&times; / &minus;40%</div>
+            <div class="metric-label">Better Drug-Binding Pockets</div>
+            <div class="metric-detail">58% higher success designing pockets around held-out drug molecules (6.90% vs. 4.37%), with 1.76&times; more diverse shapes and 40% lower strain.</div>
+          </div>
+          <div class="metric-card" style="--metric-accent: var(--domain-mat);">
+            <div class="metric-value">7.7&times; More Crystals</div>
+            <div class="metric-label">Strong Molecule &amp; Crystal Benchmarks</div>
+            <div class="metric-detail">4.92% stable, unique, and novel crystals on MP20 (7.7&times; Zatom-1-L) and 96.9% valid drug-like molecules on GEOM-Drugs.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Interactive 4-Domain 3D Viewer -->
+    <section class="section section-band" id="interactive-demo">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Interactive 3D Demo</span>
+          <h2 class="section-title">Watch Zatom-2 Build Structures from Random Noise</h2>
+          <p class="section-subtitle">
+            Pick any of the four domains below to watch Zatom-2 turn a random cloud of points into a real 3D molecule, crystal, protein, or drug-binding pocket&mdash;live in your browser, with no post-processing.
+          </p>
+        </div>
+
+        <div class="molstar-workbench" id="molstar-container">
+          <div class="viewer-header">
+            <div class="domain-tabs" role="group" aria-label="Select scientific domain">
+              <button type="button" class="domain-tab-btn is-active" data-domain="molecule" aria-pressed="true">
+                <span class="domain-dot mol" aria-hidden="true"></span>
+                <span>Small Molecule (OMol25)</span>
+              </button>
+              <button type="button" class="domain-tab-btn" data-domain="material" aria-pressed="false">
+                <span class="domain-dot mat" aria-hidden="true"></span>
+                <span>Repeating Crystal (OMat24)</span>
+              </button>
+              <button type="button" class="domain-tab-btn" data-domain="protein" aria-pressed="false">
+                <span class="domain-dot prot" aria-hidden="true"></span>
+                <span>Protein Fold (SCOPe)</span>
+              </button>
+              <button type="button" class="domain-tab-btn" data-domain="spindr" aria-pressed="false">
+                <span class="domain-dot spindr" aria-hidden="true"></span>
+                <span>Drug-Binding Pocket (SPINDR)</span>
+              </button>
+            </div>
+
+            <div class="viewer-util-group">
+              <button type="button" class="ctrl-btn" id="btn-refresh" title="Reload animation" aria-label="Reload animation">
+                <svg id="icon-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </button>
+              <button type="button" class="ctrl-btn" id="btn-fullscreen" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              </button>
+            </div>
           </div>
 
-          <!-- Utility tools -->
-          <div style="display: flex; gap: 0.4rem;">
-            <button class="ctrl-btn" id="btn-refresh" title="Refresh Trajectory" aria-label="Refresh Trajectory">
-              <i class="fas fa-sync-alt" id="icon-refresh"></i>
-            </button>
-            <button class="ctrl-btn" id="btn-fullscreen" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
-              <i class="fas fa-expand" id="icon-fullscreen"></i>
-            </button>
+          <div class="viewer-stage">
+            <div id="molstar-app"></div>
+
+            <div class="viewer-hud" aria-live="off">
+              <div class="hud-title" id="badge-title">
+                <span class="domain-dot mol" aria-hidden="true"></span>
+                <span>Small Molecule (OMol25)</span>
+              </div>
+              <div class="hud-meta" id="badge-info">Clean Preview (x&#770;&#8320;|&#8348;) &middot; C&#8329;H&#8322;&#8320;N&#8322; (31 atoms)</div>
+              <div class="hud-step" id="badge-step">t = 0.00 (Step 1/49)</div>
+            </div>
+
+            <div class="viewer-loading" id="viewer-loading" role="status" aria-live="polite">
+              <div class="spinner-ring" aria-hidden="true"></div>
+              <span>Loading 3D structure&hellip;</span>
+            </div>
+          </div>
+
+          <div class="player-controls">
+            <div class="controls-row-top">
+              <div class="playback-group">
+                <button type="button" class="ctrl-btn is-active" id="btn-play" title="Pause Animation" aria-label="Pause Animation">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                </button>
+                <button type="button" class="ctrl-btn" id="btn-stop" title="Stop &amp; Reset" aria-label="Stop and Reset">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+                </button>
+                <button type="button" class="ctrl-btn" id="btn-prev" title="Previous Step" aria-label="Previous Step">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+                </button>
+                <button type="button" class="ctrl-btn" id="btn-next" title="Next Step" aria-label="Next Step">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+                </button>
+              </div>
+
+              <div class="timeline-wrap">
+                <label for="timeline-slider" class="sr-only">Generation progress slider</label>
+                <input type="range" class="timeline-slider" id="timeline-slider" min="0" max="48" value="0" step="1">
+                <span class="timeline-label" id="timeline-label">t = 0.00 (1/49)</span>
+              </div>
+            </div>
+
+            <div class="controls-row-bottom">
+              <div class="control-cluster">
+                <span class="control-label">View:</span>
+                <div class="pill-group" role="group" aria-label="Trajectory view mode">
+                  <button type="button" class="pill-btn mode-pill-btn is-active" data-mode="denoised" aria-pressed="true" title="The model's best guess of the final clean shape at each step">Clean Preview (x&#770;&#8320;|&#8348;)</button>
+                  <button type="button" class="pill-btn mode-pill-btn" data-mode="noisy" aria-pressed="false" title="The actual noisy cloud of atoms moving into place">Noisy State (x&#8348;)</button>
+                  <button type="button" class="pill-btn mode-pill-btn" data-mode="final" aria-pressed="false" title="The finished 3D structure produced at the final step">Final Structure</button>
+                </div>
+              </div>
+
+              <div class="control-cluster">
+                <span class="control-label">Speed:</span>
+                <div class="pill-group" role="group" aria-label="Playback speed">
+                  <button type="button" class="pill-btn speed-pill-btn" data-speed="0.5" aria-pressed="false">0.5&times;</button>
+                  <button type="button" class="pill-btn speed-pill-btn is-active" data-speed="1.0" aria-pressed="true">1.0&times;</button>
+                  <button type="button" class="pill-btn speed-pill-btn" data-speed="2.0" aria-pressed="false">2.0&times;</button>
+                  <button type="button" class="pill-btn speed-pill-btn" data-speed="4.0" aria-pressed="false">4.0&times;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-info-card">
+            <h4 id="card-domain-title">Small Molecule (OMol25): C&#8329;H&#8322;&#8320;N&#8322; (31 atoms)</h4>
+            <p id="card-domain-desc">
+              Watch Zatom-2 assemble a 31-atom organic molecule from a cloud of random 3D points. As time progresses from t = 0 to t = 1, the model smoothly moves every atom into realistic chemical bonds and angles without any post-processing.
+            </p>
+            <p class="player-ckpt" id="card-domain-ckpt">
+              Checkpoint: <a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table1-omol25-omat24-joint-properties-force-conditioned" target="_blank" rel="noopener noreferrer">paper-table1-omol25-omat24-joint-properties-force-conditioned</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Plain-English Overview & Key Ideas -->
+    <section class="section" id="abstract">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">The Big Picture</span>
+          <h2 class="section-title">Why Build One Model for All of Atomistic Science?</h2>
+        </div>
+
+        <div class="container-prose">
+          <div class="abstract-card">
+            <p>
+              In scientific AI today, models are usually built in separate silos: one generative model designs drug-like molecules, a different one creates inorganic crystals, and yet another designs proteins. Even though every molecule, crystal, and protein is made of atoms obeying the same laws of physics, those models rarely share what they learn. Meanwhile, quantum-chemistry simulations give us <em>millions</em> of training examples for molecules and materials, while specialized biological design problems often have only a few thousand.
+            </p>
+            <p>
+              <strong>Zatom-2</strong> connects these worlds with a single Transformer pretrained on <strong>5 million quantum-chemistry structures</strong>&mdash;4 million molecules from <strong>OMol25</strong> and 1 million crystals from <strong>OMat24</strong>. Rather than only learning to draw 3D shapes, Zatom-2 trains on three tasks together: generating new structures from noise, predicting 3D coordinates from a chemical formula, and predicting physical energies and per-atom forces. That shared physics pretraining makes Zatom-2 stronger on molecule and crystal benchmarks, lets users choose how relaxed or strained a generated structure should be, and transfers strongly to low-data biology&mdash;lifting long-protein design success from <strong>67.8%</strong> to <strong>74.8%&ndash;80.7%</strong> and boosting drug-binding pocket design on <strong>SPINDR</strong> by <strong>1.58&times;</strong>.
+            </p>
+
+            <details class="formal-abstract">
+              <summary>Read the formal ICLR 2027 paper abstract</summary>
+              <p>
+                Unified atomistic modeling has the potential to accelerate discovery in chemistry, materials science, and biology by bridging data-rich chemical domains and data-scarce biological contexts. However, existing generative approaches to atomistic modeling remain highly specialized to scientific disciplines (chemistry vs. biology) or do not leverage both high-volume organic (molecule) and inorganic (material) data for general-purpose pretraining. To this end, we introduce Zatom-2, an atomistic generative model pretrained on approximately five million structures from the OMol25 (4M) and OMat24 (1M) electronic structure datasets. Zatom-2 features a multiscale Transformer architecture coupled with conditional flow matching that supports force conditioning and foundational pretraining tasks including generation, structure prediction, and prediction of molecular and material energies and forces. Empirically, Zatom-2 achieves better molecular distribution fidelity than Zatom-1, delivers strong performance on standard molecule and material benchmarks, controls generated geometries across low- and high-force regimes, and transfers effectively to low-data protein monomer generation and cross-modal ligand-conditioned protein binder design.
+              </p>
+            </details>
           </div>
         </div>
 
-        <!-- 3D Viewport Frame -->
-        <div class="viewer-frame-container">
-          <!-- MolStar Canvas Mount Point -->
-          <div id="molstar-app"></div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon mol" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            </div>
+            <h3>One Architecture for Molecules, Crystals &amp; Proteins</h3>
+            <p>
+              Small molecules and crystals are represented as one token per atom, while proteins use one token per amino acid while keeping every heavy atom in 3D. One shared Transformer outputs 3D positions, element types, protein sequences, and repeating crystal boxes together.
+            </p>
+          </article>
 
-          <!-- Live Overlay Badge -->
-          <div class="viewer-overlay-badge">
-            <div class="badge-title" id="badge-title">
-              <i class="fas fa-flask mr-1"></i> Molecule (OMol25)
+          <article class="feature-card">
+            <div class="feature-icon mat" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/></svg>
             </div>
-            <div class="badge-info" id="badge-info">
-              Denoised (x̂₀|ₜ) &bull; C₉H₂₀N₂ (31 atoms)
-            </div>
-            <div class="badge-info has-text-weight-bold" id="badge-step" style="color: #2563eb;">
-              t = 0.00 (Step 1/49)
-            </div>
-          </div>
+            <h3>Learning Physics Improves Generation</h3>
+            <p>
+              Teaching the model to predict potential energy and atomic forces alongside generation&mdash;and to stay consistent when a structure is rotated in 3D&mdash;gives it a far sharper internal map of chemistry (+13 to +15 percentage points cleaner chemical clustering).
+            </p>
+          </article>
 
-          <!-- Loading Indicator -->
-          <div class="loading-spinner-overlay" id="viewer-loading">
-            <span class="icon is-large has-text-primary mb-2">
-              <i class="fas fa-spinner fa-spin fa-2x"></i>
+          <article class="feature-card">
+            <div class="feature-icon prot" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            </div>
+            <h3>Dialable Strain &amp; Instant 3D Cleanup</h3>
+            <p>
+              Need a calm, relaxed molecule or a higher-energy transition state? You can dial the target atomic force directly (working on 45 of 45 test molecules). Better still, one 0.075-second pass cleans up noisy, perturbed structures with zero extra training.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon spindr" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><circle cx="12" cy="12" r="2"/></svg>
+            </div>
+            <h3>Chemistry Pretraining Transfers to Biology</h3>
+            <p>
+              Knowledge learned from millions of non-biological molecules and crystals transfers directly to biology: Zatom-2 designs long proteins with 3&times; fewer atomic clashes and beats RFdiffusion3 by over 20 points, while improving drug-pocket design without modifying the architecture.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: How Zatom-2 Works -->
+    <section class="section section-band" id="method">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">How It Works</span>
+          <h2 class="section-title">Zooming In on Atoms, Zooming Out to Whole Structures</h2>
+          <p class="section-subtitle">
+            Zatom-2 uses a multiscale Transformer that looks closely at local chemical bonds, reasons globally across the entire structure, and learns generative design and physical forces in one network.
+          </p>
+        </div>
+
+        <figure class="figure-frame">
+          <button
+            type="button"
+            class="figure-zoom-btn"
+            data-zoom-src="static/images/figure1_architecture.png"
+            data-caption="<strong>Figure 1: How Zatom-2 works across chemistry, materials, and biology.</strong> Atoms enter a local encoder that captures nearby bonds, pass up to a global Transformer that reasons across the full molecule, crystal, or protein, and decode back to atoms to predict 3D motion, element/residue identities, crystal boxes, and physical energies and forces."
+          >
+            <img src="static/images/figure1_architecture.png" alt="Figure 1: Overview of Zatom-2's multiscale Transformer architecture across molecules, crystals, and proteins" width="3172" height="1296" fetchpriority="high">
+            <span class="zoom-chip" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+              Zoom figure
             </span>
-            <p class="has-text-weight-semibold is-size-6">Loading trajectory structure...</p>
-          </div>
-        </div>
-
-        <!-- Player Controls Bar -->
-        <div class="player-controls">
-          <!-- Top Row: Playback & Timeline Slider -->
-          <div class="controls-row-top">
-            <div class="playback-buttons">
-              <button class="ctrl-btn is-active" id="btn-play" title="Pause Animation" aria-label="Play or Pause Animation">
-                <i class="fas fa-pause" id="icon-play"></i>
-              </button>
-              <button class="ctrl-btn" id="btn-stop" title="Stop Animation &amp; Reset" aria-label="Stop Animation &amp; Reset">
-                <i class="fas fa-stop" id="icon-stop"></i>
-              </button>
-              <button class="ctrl-btn" id="btn-prev" title="Previous Frame" aria-label="Previous Frame">
-                <i class="fas fa-step-backward"></i>
-              </button>
-              <button class="ctrl-btn" id="btn-next" title="Next Frame" aria-label="Next Frame">
-                <i class="fas fa-step-forward"></i>
-              </button>
-            </div>
-
-            <!-- Flow Matching Timeline Scrubber -->
-            <div class="timeline-container">
-              <input type="range" class="timeline-slider" id="timeline-slider" min="0" max="48" value="0" step="1">
-              <span class="timeline-label" id="timeline-label">t = 0.00 (1/49)</span>
-            </div>
-          </div>
-
-          <!-- Bottom Row: Modes, Speeds, and Info -->
-          <div class="controls-row-bottom">
-            <!-- Trajectory Mode Selector -->
-            <div>
-              <span class="has-text-grey mr-2 has-text-weight-semibold">Trajectory:</span>
-              <div class="button-group-pills">
-                <button class="pill-btn mode-pill-btn is-active" data-mode="denoised" title="Clean endpoint prediction x̂₀|ₜ at each step">
-                  Denoised (x̂₀|ₜ)
-                </button>
-                <button class="pill-btn mode-pill-btn" data-mode="noisy" title="Noisy Cartesian state xₜ along the transport path">
-                  Noisy (xₜ)
-                </button>
-                <button class="pill-btn mode-pill-btn" data-mode="final" title="Equilibrium ground state geometry">
-                  Final Structure
-                </button>
-              </div>
-            </div>
-
-            <!-- Speed Selector -->
-            <div>
-              <span class="has-text-grey mr-2 has-text-weight-semibold">Speed:</span>
-              <div class="button-group-pills">
-                <button class="pill-btn speed-pill-btn" data-speed="0.5">0.5&times;</button>
-                <button class="pill-btn speed-pill-btn is-active" data-speed="1.0">1.0&times;</button>
-                <button class="pill-btn speed-pill-btn" data-speed="2.0">2.0&times;</button>
-                <button class="pill-btn speed-pill-btn" data-speed="4.0">4.0&times;</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Trajectory Context & Details -->
-        <div class="player-info-card">
-          <h4 class="has-text-weight-bold has-text-dark mb-1" id="card-domain-title">
-            Molecule (OMol25): C₉H₂₀N₂ (31 atoms)
-          </h4>
-          <p id="card-domain-desc" class="mb-2">
-            Flow matching generation of a biomolecule sampled from the OMol25 distribution. Starting from Gaussian coordinate noise at t = 0, Zatom-2 transports mass along continuous velocity fields to form stable chemical valence at t = 1.
-          </p>
-          <p class="is-size-7 has-text-grey-dark" id="card-domain-ckpt">
-            Checkpoint: <a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table1-omol25-omat24-joint-properties-force-conditioned" target="_blank" rel="noopener noreferrer" class="has-text-link">paper-table1-omol25-omat24-joint-properties-force-conditioned</a>
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Abstract Section -->
-  <section class="section">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered">
-        <div class="column is-four-fifths">
-          <h2 class="title is-3 has-text-centered section-title">Abstract</h2>
-          <div class="content has-text-justified is-size-5" style="line-height: 1.7;">
-            <p>
-              Atomistic machine learning models are typically tailored to specific domains, such as small molecules, crystals, or proteins. In this work, we introduce <strong>Zatom-2</strong>, a unified atomistic generative model across these domains. Uniquely, Zatom-2 is pretrained on the large-scale OMol25 and OMat24 datasets using a multitask objective that combines flow matching generation and structure prediction with auxiliary machine learning interatomic potential (MLIP) tasks predicting energies and forces.
-            </p>
-            <p>
-              This multitask pretraining leverages the rich geometric information in quantum-chemical calculations to shape the model's internal representations. In generation benchmarks, Zatom-2 establishes strong performance on QM9, GEOM-Drugs, MP20, OMat24, and OMol25. When transferring to proteins with as few as 2,000 training examples, Zatom-2 generates designable backbones and shows strong extrapolation to sequence lengths beyond the training distribution, where domain-specific models struggle. Furthermore, we demonstrate that conditioning on atomic forces enables control over the degree of geometric relaxation in generated structures. Through comprehensive analysis of internal representations, scaling behavior, and generation quality, our results show that joint pretraining across molecular and materials data improves generative modeling and representation transfer, pointing toward general-purpose generative models for atomistic systems.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Key Highlights / Feature Cards -->
-  <section class="section has-background-light">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3 has-text-centered section-title">Key Contributions</h2>
-      <div class="columns is-multiline">
-
-        <!-- Card 1 -->
-        <div class="column is-6">
-          <div class="feature-card">
-            <div class="feature-icon blue">
-              <i class="fas fa-layer-group"></i>
-            </div>
-            <h3>Unified Multiscale Architecture</h3>
-            <p class="has-text-grey">
-              Employs a unified <code>atom1</code> + <code>atom14</code> tokenization scheme within a single Transformer architecture, supporting small molecules, periodic inorganic crystals, and all-atom protein structures under standardized coordinate diffusion.
-            </p>
-          </div>
-        </div>
-
-        <!-- Card 2 -->
-        <div class="column is-6">
-          <div class="feature-card">
-            <div class="feature-icon green">
-              <i class="fas fa-atom"></i>
-            </div>
-            <h3>Multitask Quantum-Chemical Pretraining</h3>
-            <p class="has-text-grey">
-              Pretrained on over 5 million high-fidelity DFT calculations from OMol25 (4M) and OMat24 (1M), uniting generative flow matching with structure prediction and auxiliary MLIP energy and force regression to learn physics-informed geometric representations.
-            </p>
-          </div>
-        </div>
-
-        <!-- Card 3 -->
-        <div class="column is-6">
-          <div class="feature-card">
-            <div class="feature-icon purple">
-              <i class="fas fa-sliders-h"></i>
-            </div>
-            <h3>Controllable Force Conditioning</h3>
-            <p class="has-text-grey">
-              Introduces conditioning on atomic force magnitudes, providing direct user control over the geometric relaxation state of generated structures without expensive post-hoc DFT minimization or external relaxation oracles.
-            </p>
-          </div>
-        </div>
-
-        <!-- Card 4 -->
-        <div class="column is-6">
-          <div class="feature-card">
-            <div class="feature-icon amber">
-              <i class="fas fa-project-diagram"></i>
-            </div>
-            <h3>Few-Shot Protein Transfer & Extrapolation</h3>
-            <p class="has-text-grey">
-              Transfers molecular and materials representations to de novo protein design with as few as 2,000 training examples, yielding high self-consistency designability (scRMSD &lt; 1.5 &Aring;) and unprecedented extrapolation to unseen sequence lengths.
-            </p>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- Architecture & Method Section -->
-  <section class="section">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3 has-text-centered section-title">Architecture & Multitask Pretraining</h2>
-
-      <!-- Architecture Figure -->
-      <div class="figure-container">
-        <div class="figure-zoomable gallery-zoomable" data-zoom-src="static/images/figure1_architecture.png" data-caption="<strong>Figure 1: Zatom-2 multitask pretraining across domains.</strong> Multitask curriculum combining molecule and material flow matching, structure prediction, and auxiliary MLIP prediction of energies and forces.">
-          <img src="static/images/figure1_architecture.png" alt="Figure 1: Zatom-2 Multitask Architecture" class="figure-image">
-          <div class="zoom-overlay">
-            <span class="icon is-medium"><i class="fas fa-search-plus fa-lg"></i></span>
-            <span>Click to zoom</span>
-          </div>
-        </div>
-        <p class="figure-caption">
-          <strong>Figure 1: Zatom-2 multitask pretraining across domains.</strong> Zatom-2 is jointly trained on OMol25 (molecules) and OMat24 (periodic materials) using a multitask curriculum combining generative flow matching, structure prediction, and auxiliary MLIP prediction of energies and forces. Clean coordinates, noisy diffusion states, or corrupted configurations enter a multiscale Transformer backbone with unified <code>atom1</code> and <code>atom14</code> tokenization. Domain- and task-specific heads map internal geometric latents to continuous 3D coordinates and lattice parameters, scalar potential energies, vector atomic forces, and discrete atom types.
-        </p>
-      </div>
-
-      <div class="content is-size-6 mt-5">
-        <h3 class="title is-4">Conditional Flow Matching & Velocity ODE Formulation</h3>
-        <p>
-          Zatom-2 parameterizes generative modeling through continuous flow matching between a standard Gaussian prior at $t=0$ and clean atomistic geometries at $t=1$:
-        </p>
-        <div class="notification is-white has-text-centered" style="border: 1px solid #e2e8f0;">
-          $$\mathbf{x}_t = (1-t)\mathbf{x}_0 + t\mathbf{x}_1, \qquad \mathbf{v}_t = \frac{\mathbf{x}_1 - \mathbf{x}_0}{\sigma_{\mathrm{data}}}$$
-        </div>
-        <p>
-          The network learns a normalized Cartesian velocity field $\widehat{\mathbf{v}}_\theta(\mathbf{x}_t, t)$ via the objective $\mathbb{E}_{t, \mathbf{x}_0, \mathbf{x}_1}[\|\widehat{\mathbf{v}}_\theta(\mathbf{x}_t, t) - \mathbf{v}_t\|_2^2]$. At inference time, coordinates are mapped through an EDM noise-schedule adapter, enabling fast, stable ODE integration while retaining clean endpoint estimates $\widehat{\mathbf{x}}_1 = \mathbf{x}_t + (1-t)\sigma_{\mathrm{data}}\widehat{\mathbf{v}}_\theta(\mathbf{x}_t, t)$.
-        </p>
-
-        <h3 class="title is-4 mt-5">Overall Loss Function</h3>
-        <p>
-          To jointly learn generation, structure prediction, and quantum-chemical property prediction across molecular and material systems, Zatom-2 minimizes a weighted multitask objective:
-        </p>
-        <div class="notification is-white has-text-centered" style="border: 1px solid #e2e8f0;">
-          $$\mathcal{L} = \lambda_{\mathrm{FM}}\mathcal{L}_{\mathrm{FM}} + \lambda_{\mathrm{lDDT}}\mathcal{L}_{\mathrm{lDDT}} + g_{1\,\text{Å}}(t) \sum_{k \in \mathcal{K}} \lambda_k \mathcal{L}_k + m_E \lambda_E \mathcal{L}_E + m_F \lambda_F \mathcal{L}_F + \mathbf{1}_{\mathrm{MLIP}} \lambda_{\mathrm{eq}} \mathcal{L}_{\mathrm{eq}}$$
-        </div>
-        <p>
-          The overall loss integrates three primary supervision components:
-        </p>
-        <ul>
-          <li>
-            <strong>Generative Coordinate Modeling ($\mathcal{L}_{\mathrm{FM}}, \mathcal{L}_{\mathrm{lDDT}}$):</strong> Minimizes Cartesian velocity error $\mathcal{L}_{\mathrm{FM}}$ along the flow matching trajectory, complemented by a smoothed lDDT auxiliary loss $\mathcal{L}_{\mathrm{lDDT}}$ to enforce local pairwise distance fidelity and stereochemical validity.
-          </li>
-          <li>
-            <strong>Time-Gated Discrete &amp; Material Geometry ($\mathcal{L}_k$):</strong> Supervised near the clean endpoint through the time gate $g_\delta(t) = \mathbf{1}[\sigma_{\mathrm{data}}(1-t)/t \lt \delta]$ (with $\delta = 1\,\text{Å}$) across $\mathcal{K} = \{\text{element}, \text{sequence}, \text{fractional}, \text{lattice}\}$ for discrete atom/token identities and periodic crystal unit cell parameters.
-          </li>
-          <li>
-            <strong>Auxiliary Interatomic Potential (MLIP) Supervision ($\mathcal{L}_E, \mathcal{L}_F, \mathcal{L}_{\mathrm{eq}}$):</strong> Huber losses regress potential energies ($\mathcal{L}_E$) and atomic forces ($\mathcal{L}_F$). Adaptive gates $(m_E, m_F)$ prevent target-force leakage during force-conditioned generation, while an auxiliary latent equivariance loss $\mathcal{L}_{\mathrm{eq}}$ aligns pooled representations across independently rotated views of the same system to stabilize force learning during joint pretraining.
-          </li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- Empirical Results & Scaling Laws -->
-  <section class="section has-background-light" id="results">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3 is-spaced has-text-centered section-title">Empirical Results & Representation Analysis</h2>
-
-      <!-- Results Tabs Navigation -->
-      <div class="tabs is-centered is-boxed results-tabs">
-        <ul>
-          <li class="results-tab-item is-active" data-target="tab-scaling">
-            <a><span class="icon is-small"><i class="fas fa-chart-line"></i></span><span>Multitask Scaling</span></a>
-          </li>
-          <li class="results-tab-item" data-target="tab-force">
-            <a><span class="icon is-small"><i class="fas fa-tachometer-alt"></i></span><span>Force Conditioning</span></a>
-          </li>
-          <li class="results-tab-item" data-target="tab-representations">
-            <a><span class="icon is-small"><i class="fas fa-project-diagram"></i></span><span>Representation Analysis</span></a>
-          </li>
-          <li class="results-tab-item" data-target="tab-protein">
-            <a><span class="icon is-small"><i class="fas fa-dna"></i></span><span>Protein Extrapolation</span></a>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Tab 1: Scaling Laws -->
-      <div id="tab-scaling" class="results-tab-content is-active">
-        <div class="card p-5">
-          <div class="figure-container">
-            <div class="figure-zoomable gallery-zoomable" data-zoom-src="static/images/figure3_scaling.png" data-caption="<strong>Figure 3: Model and data scaling across training epochs.</strong> Validation performance across parameter scales and data regimes for OMol25 (AFD, force MAE) and OMat24 (top-1 match rate, force MAE).">
-              <img src="static/images/figure3_scaling.png" alt="Figure 3: Model and data scaling across training epochs" class="figure-image" style="max-height: 480px;">
-              <div class="zoom-overlay">
-                <span class="icon is-medium"><i class="fas fa-search-plus fa-lg"></i></span>
-                <span>Click to zoom</span>
-              </div>
-            </div>
-            <p class="figure-caption">
-              <strong>Figure 3: Model and data scaling across training epochs.</strong> We evaluate Zatom-2 models trained either on 500k examples per dataset or on the full OMol25 and OMat24 datasets across model parameter scales. We report (a) OMol25 molecular generation quality measured by Atomistic Fr&eacute;chet Distance (AFD), (b) OMat24 structure prediction measured by top-1 match rate, and force prediction MAE on (c) OMol25 and (d) OMat24. Training on the full dataset with more model parameters consistently improves validation performance across tasks.
-            </p>
-          </div>
-          <div class="content is-size-6 mt-3">
-            <p>
-              At an equal number of epochs, across all four validation metrics, training on the full dataset consistently outperforms restricting each dataset domain to 500k examples. Parameter scaling provides <strong>complementary</strong> gains under both data regimes, with the largest effect observed on OMat24 structure prediction top-1 match rate, alongside consistent improvements in molecular generation fidelity (lower AFD) and MLIP force prediction MAE.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab 2: Force Conditioning -->
-      <div id="tab-force" class="results-tab-content">
-        <div class="card p-5">
-          <div class="figure-container">
-            <div class="figure-zoomable gallery-zoomable" data-zoom-src="static/images/force_conditioning_self_consistency.png" data-caption="<strong>Figure 2: Force-conditioning consistency.</strong> Conditioned vs. UMA-evaluated mean force norms for unconditional generation and structure prediction with OMol25, GEOM ORCA6, and ANI2x.">
-              <img src="static/images/force_conditioning_self_consistency.png" alt="Figure 2: Force-conditioning consistency" class="figure-image" style="max-height: 480px;">
-              <div class="zoom-overlay">
-                <span class="icon is-medium"><i class="fas fa-search-plus fa-lg"></i></span>
-                <span>Click to zoom</span>
-              </div>
-            </div>
-            <p class="figure-caption">
-              <strong>Figure 2: Force-conditioning consistency.</strong> Panel (a) compares the conditioned mean force norm with the mean force norm evaluated by UMA for unconditional OMol25 molecule generation. Panels (b) and (c) give the corresponding comparison for OMol25 structure prediction on the GEOM ORCA6 and ANI2x subsets, respectively. Red dotted lines mark the AUROC cutoff ($1\,\mathrm{eV}\,\text{Å}^{-1}$ in (a)–(b), and $2.5\,\mathrm{eV}\,\text{Å}^{-1}$ in (c)).
-            </p>
-          </div>
-          <div class="content is-size-6 mt-3">
-            <p>
-              Generated structures exhibit mean absolute errors (MAE) between $0.69$ and $0.93\,\mathrm{eV}\,\text{Å}^{-1}$ relative to target conditioning values. Furthermore, Zatom-2 reliably distinguishes low-force from high-force regimes, achieving AUROC values between <strong>0.76 and 1.00</strong> across evaluated settings. This demonstrates that force conditioning provides effective separation between relaxed near-equilibrium configurations and high-force geometries.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab 3: Representation Analysis -->
-      <div id="tab-representations" class="results-tab-content">
-        <div class="card p-5">
-          <div class="buttons has-addons is-centered mb-4">
-            <button class="button is-small is-primary is-selected" id="btn-rep-omol25">
-              <span>OMol25 Subsets (Figure 16)</span>
-            </button>
-            <button class="button is-small" id="btn-rep-joint">
-              <span>Joint OMol25 &amp; OMat24 (Figure 15)</span>
-            </button>
-          </div>
-
-          <!-- View 1: Figure 16 (OMol25 Subsets) - Active by default -->
-          <div id="rep-view-omol25">
-            <div class="figure-container">
-              <div class="figure-zoomable gallery-zoomable" data-zoom-src="static/images/element_embeddings_omol25_pca.png" data-caption="<strong>Figure 16: Base Zatom-2 atom embeddings within OMol25.</strong> Atom-level counterpart of system embeddings for H, C, N, and O without vs. with MLIP supervision across OMol25 subsets.">
-                <img src="static/images/element_embeddings_omol25_pca.png" alt="Figure 16: Base Zatom-2 atom embeddings within OMol25" class="figure-image" style="max-height: 480px;">
-                <div class="zoom-overlay">
-                  <span class="icon is-medium"><i class="fas fa-search-plus fa-lg"></i></span>
-                  <span>Click to zoom</span>
-                </div>
-              </div>
-              <p class="figure-caption">
-                <strong>Figure 16: Base Zatom-2 atom embeddings within OMol25.</strong> Atom-level counterpart of system embeddings for H, C, N, and O, the four elements present in the most sampled molecules. Left: without MLIP supervision; right: with it. Colors indicate the same OMol25 subsets as in system embeddings (Biomolecules, Electrolytes, Metal complexes, Neutral organics, Reactivity, and SPICE). Each point is an individual atom, with an independent PCA fit per panel.
-              </p>
-            </div>
-            <div class="content is-size-6 mt-3">
-              <p>
-                The clearest pretraining effect appears within OMol25 (Figure 16), where energy and force prediction pretraining produces more distinct subset-associated regions for H, C, N, and O. In the original 128-dimensional latent space, the fraction of ten nearest neighbors sharing an atom's subset label increases by <strong>12.6–14.9%</strong> for these elements (from 33.6% to 47.5% for H, 32.3% to 47.2% for C, 37.3% to 52.1% for N, and 33.5% to 46.1% for O, compared to random chance expectations of 17.4–18.2%). Across all 12 eligible OMol25 elements, 11 improve, with an equal-element mean increase of <strong>9.3 percentage points</strong>, showing that predictive MLIP pretraining substantially sharpens within-element representation structure.
-              </p>
-            </div>
-          </div>
-
-          <!-- View 2: Figure 15 (Joint OMol25 & OMat24) -->
-          <div id="rep-view-joint" style="display: none;">
-            <div class="figure-container">
-              <div class="figure-zoomable gallery-zoomable" data-zoom-src="static/images/element_embeddings_joint_pca.png" data-caption="<strong>Figure 15: Base Zatom-2 atom embeddings across OMol25 and OMat24.</strong> Shared element representations (O, P, N, Br) across molecular and material domains.">
-                <img src="static/images/element_embeddings_joint_pca.png" alt="Figure 15: Base Zatom-2 atom embeddings across OMol25 and OMat24" class="figure-image" style="max-height: 480px;">
-                <div class="zoom-overlay">
-                  <span class="icon is-medium"><i class="fas fa-search-plus fa-lg"></i></span>
-                  <span>Click to zoom</span>
-                </div>
-              </div>
-              <p class="figure-caption">
-                <strong>Figure 15: Base Zatom-2 atom embeddings across OMol25 and OMat24.</strong> Atom-level counterpart of system embeddings, separately for O, P, N, and Br, selected by shared structure coverage. Left: Zatom-2 (IV), without MLIP supervision; right: Zatom-2 (V), with it. Each point is one atom, colored by domain (OMat24 in blue, OMol25 in orange/red), with identical atoms in both columns. Titles give sampled atom and structure counts. Each panel fits centered PCA independently; axis percentages report explained variance, and axes are not aligned between models.
-              </p>
-            </div>
-            <div class="content is-size-6 mt-3">
-              <p>
-                In the joint dataset projections of Figure 15, molecular and material atom representations partially overlap, with the degree of overlap varying by element type and pretraining configuration. Energy and force prediction pretraining concentrates more variance in the first principal component. However, most molecular and material atoms remain largely distinguishable in the full representation space <strong>with</strong> energy/force supervision, indicating that MLIP supervision preserves domain distinguishability while learning unified atomistic features across molecular and material domains.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab 4: Protein Transfer -->
-      <div id="tab-protein" class="results-tab-content">
-        <div class="card p-5">
-          <div class="figure-container">
-            <div class="figure-zoomable gallery-zoomable" data-zoom-src="static/images/protein_embeddings.png" data-caption="<strong>Figure 4: Protein latent space organization and localized decoding responses.</strong> $t$-SNE of token representations and localized token perturbation responses (SCOPe-only training vs. Zatom-2 (V) pretraining + SCOPe).">
-              <img src="static/images/protein_embeddings.png" alt="Figure 4: Protein latent space organization" class="figure-image" style="max-height: 420px;">
-              <div class="zoom-overlay">
-                <span class="icon is-medium"><i class="fas fa-search-plus fa-lg"></i></span>
-                <span>Click to zoom</span>
-              </div>
-            </div>
-            <p class="figure-caption">
-              <strong>Figure 4: Protein latent space organization and localized decoding responses.</strong> Left two: $t$-SNE views of final token features, colored by amino acid (SCOPe-only training vs. Zatom-2 (V) pretraining + SCOPe). Right two: increases in sequence and structure reconstruction losses after final-token perturbation; solid/dashed lines denote target/other amino acids for SCOPe-only training and Zatom-2 (V) pretraining + SCOPe. Bands show 95% intervals from 2,000 protein bootstrap resamples. Pretrained Zatom-2 is notably more sensitive to local amino acid-specific perturbations than without pretraining.
-            </p>
-          </div>
-          <div class="is-size-6 has-text-grey mb-3">
-            <p>
-              In Figure 4, amino acid representations of unseen proteins excluded from the SCOPe-2k finetuning set naturally cluster by amino acid type. However, <strong>Zatom-2 (V) pretraining + SCOPe</strong> produces clearer separation between amino acid clusters while preserving structurally and chemically related groupings (e.g., ASN/ASP, GLN/GLU, and PHE/TRP/TYR) compared to <strong>SCOPe-only training</strong>. Quantitatively, Zatom-2 (V) pretraining increases cross-protein amino acid 10-nearest-neighbor purity from 84.8% to <strong>88.1%</strong> and improves the Calinski-Harabasz clustering index from 228.1 to <strong>374.9</strong>. Furthermore, single-token perturbation analysis shows that atom decoder sensitivity is sharply localized to the perturbed target amino acid token (solid lines) without non-local corruption across other tokens (dashed lines).
-            </p>
-          </div>
-
-          <h4 class="title is-5 mt-5 mb-2">SCOPe-2k Backbone Generation &amp; Length Extrapolation Benchmark</h4>
-          <p class="is-size-6 has-text-grey mb-3">
-            Evaluation across 1,027 generated backbones using the SolubleMPNN variant of ProteinMPNN for sequence design and ESMFold2 for refolding (means &plusmn; standard deviations over 3 random seeds). Models were finetuned on short fragments (50–128 residues) and evaluated for length <strong>extrapolation</strong> capabilities (129–256 residues).
-          </p>
-
-          <div class="benchmark-table-container">
-            <table class="benchmark-table">
-              <thead>
-                <tr>
-                  <th>Model / Initialization</th>
-                  <th>Designability (%) &uarr;</th>
-                  <th>Per-Sequence Success (%) &uarr;</th>
-                  <th>Diversity (# clusters) &uarr;</th>
-                  <th>Novelty (%) &uarr;</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr class="subhead-row">
-                  <td colspan="5">(a) In-Distribution: 50–128 Residues</td>
-                </tr>
-                <tr>
-                  <td>RFdiffusion3</td>
-                  <td><strong>91.07 &plusmn; 0.63</strong></td>
-                  <td><strong>67.61 &plusmn; 1.18</strong></td>
-                  <td>435.0 &plusmn; 11.5</td>
-                  <td>13.33 &plusmn; 1.25</td>
-                </tr>
-                <tr>
-                  <td>Unpretrained Baseline (None)</td>
-                  <td>88.22 &plusmn; 0.26</td>
-                  <td>61.35 &plusmn; 0.14</td>
-                  <td>400.3 &plusmn; 5.0</td>
-                  <td>11.41 &plusmn; 0.77</td>
-                </tr>
-                <tr>
-                  <td>Zatom-2 (IV): Gen + Struct (w/o FC)</td>
-                  <td>86.30 &plusmn; 1.12</td>
-                  <td>59.99 &plusmn; 1.61</td>
-                  <td>432.0 &plusmn; 6.1</td>
-                  <td>16.11 &plusmn; 1.32</td>
-                </tr>
-                <tr>
-                  <td>Zatom-2 (IV): Gen + Struct</td>
-                  <td>89.68 &plusmn; 0.84</td>
-                  <td>62.40 &plusmn; 2.08</td>
-                  <td>439.0 &plusmn; 5.0</td>
-                  <td>14.26 &plusmn; 0.71</td>
-                </tr>
-                <tr>
-                  <td>Zatom-2 (V): Gen + Struct + F/E pred.</td>
-                  <td>89.09 &plusmn; 1.61</td>
-                  <td>63.39 &plusmn; 1.98</td>
-                  <td><strong>453.7 &plusmn; 9.0</strong></td>
-                  <td><strong>16.77 &plusmn; 1.04</strong></td>
-                </tr>
-                <tr class="subhead-row">
-                  <td colspan="5">(b) Length Extrapolation: 129–256 Residues</td>
-                </tr>
-                <tr>
-                  <td>RFdiffusion3</td>
-                  <td>54.04 &plusmn; 1.81</td>
-                  <td>28.37 &plusmn; 1.19</td>
-                  <td>455.3 &plusmn; 8.3</td>
-                  <td>90.44 &plusmn; 1.11</td>
-                </tr>
-                <tr>
-                  <td>Unpretrained Baseline (None)</td>
-                  <td>67.81 &plusmn; 1.33</td>
-                  <td>34.68 &plusmn; 0.20</td>
-                  <td>470.7 &plusmn; 17.6</td>
-                  <td>88.81 &plusmn; 1.66</td>
-                </tr>
-                <tr>
-                  <td>Zatom-2 (IV): Gen + Struct (w/o FC)</td>
-                  <td>62.96 &plusmn; 1.18</td>
-                  <td>33.91 &plusmn; 0.67</td>
-                  <td>498.3 &plusmn; 7.4</td>
-                  <td>94.63 &plusmn; 1.59</td>
-                </tr>
-                <tr>
-                  <td>Zatom-2 (IV): Gen + Struct</td>
-                  <td>68.00 &plusmn; 2.22</td>
-                  <td>37.69 &plusmn; 0.86</td>
-                  <td>539.3 &plusmn; 20.4</td>
-                  <td>93.89 &plusmn; 0.90</td>
-                </tr>
-                <tr class="highlight-row">
-                  <td>Zatom-2 (V): Gen + Struct + F/E pred.</td>
-                  <td><strong>74.80 &plusmn; 1.06</strong></td>
-                  <td><strong>45.79 &plusmn; 0.82</strong></td>
-                  <td><strong>618.7 &plusmn; 3.2</strong></td>
-                  <td><strong>95.17 &plusmn; 0.25</strong></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="is-size-7 has-text-grey mt-2">
-            Designability represents the percentage of backbones where at least one of eight designed sequences refolds with CA scRMSD &lt; 1.5 &Aring; under ESMFold2.
-          </p>
-          <div class="content is-size-6 mt-3">
-            <p>
-              Pretraining gains are most pronounced in the length extrapolation regime (129–256 residues): Zatom-2 (V) improves designability from <strong>67.81% to 74.80%</strong> compared to random initialization, while producing <strong>618.7</strong> distinct designable clusters (surpassing RFdiffusion3 at 455.3 and the from-scratch baseline at 470.7). Crucially, pretraining benefits designability specifically when force conditioning is enabled, supporting the hypothesis that force-aware pretraining is particularly advantageous when learning from data with high configurational diversity.
-            </p>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- Qualitative Galleries (Appendix C Renders) -->
-  <section class="section">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3 is-spaced has-text-centered section-title">Generated Samples Gallery</h2>
-      <p class="has-text-centered subtitle is-6 has-text-grey mb-5">
-        High-resolution Mol* renderings depicting unrelaxed Zatom-2 samples of molecules, materials, and proteins.
-      </p>
-
-      <div class="columns is-multiline">
-        <!-- Molecule Gallery -->
-        <div class="column is-4">
-          <div class="card" style="height: 100%; display: flex; flex-direction: column;">
-            <div class="card-image gallery-zoomable" data-zoom-src="static/images/generated_omol25_molstar_full.png" data-caption="<strong>Molecules (OMol25)</strong> &mdash; Force-conditioned molecules across several OMol25 subset categories.">
-              <figure class="image">
-                <img src="static/images/generated_omol25_molstar.png" alt="Generated OMol25 Molecules Gallery">
-                <div class="zoom-overlay">
-                  <span class="icon is-medium"><i class="fas fa-search-plus fa-lg"></i></span>
-                  <span>Click to zoom</span>
-                </div>
-              </figure>
-            </div>
-            <div class="card-content p-4" style="flex: 1;">
-              <p class="title is-6 mb-1">Molecules (OMol25)</p>
-              <p class="is-size-7 has-text-grey">
-                Diverse force-conditioned molecules spanning biomolecules, electrolytes, metal complexes, and reactivity categories.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Material Gallery -->
-        <div class="column is-4">
-          <div class="card" style="height: 100%; display: flex; flex-direction: column;">
-            <div class="card-image gallery-zoomable" data-zoom-src="static/images/generated_omat24_molstar.png" data-caption="<strong>Materials (OMat24)</strong> &mdash; Force-conditioned inorganic crystal lattices across 2&times;2&times;2 supercells.">
-              <figure class="image">
-                <img src="static/images/generated_omat24_molstar.png" alt="Generated OMat24 Materials Gallery">
-                <div class="zoom-overlay">
-                  <span class="icon is-medium"><i class="fas fa-search-plus fa-lg"></i></span>
-                  <span>Click to zoom</span>
-                </div>
-              </figure>
-            </div>
-            <div class="card-content p-4" style="flex: 1;">
-              <p class="title is-6 mb-1">Materials (OMat24)</p>
-              <p class="is-size-7 has-text-grey">
-                Force-conditioned inorganic crystal lattices visualized across $2\times2\times2$ supercells with unit-cell boundaries.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- SCOPe Protein Gallery -->
-        <div class="column is-4">
-          <div class="card" style="height: 100%; display: flex; flex-direction: column;">
-            <div class="card-image gallery-zoomable" data-zoom-src="static/images/generated_proteins_molstar.png" data-caption="<strong>Proteins (SCOPe)</strong> &mdash; Designable <em>de novo</em> backbones across helix-rich, mixed, and sheet-rich folds.">
-              <figure class="image">
-                <img src="static/images/generated_proteins_molstar.png" alt="Generated SCOPe Proteins Gallery">
-                <div class="zoom-overlay">
-                  <span class="icon is-medium"><i class="fas fa-search-plus fa-lg"></i></span>
-                  <span>Click to zoom</span>
-                </div>
-              </figure>
-            </div>
-            <div class="card-content p-4" style="flex: 1;">
-              <p class="title is-6 mb-1">Proteins (SCOPe)</p>
-              <p class="is-size-7 has-text-grey">
-                Designable monomer folds spanning $\alpha$-helical bundles, $\alpha/\beta$ mixed topologies, and antiparallel $\beta$-sheets.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Image Zoom Lightbox Modal -->
-  <div class="modal gallery-modal" id="image-zoom-modal">
-    <div class="modal-background" id="modal-bg-close"></div>
-    <div class="modal-content gallery-modal-content">
-      <div class="box p-3 has-text-centered gallery-modal-box">
-        <button class="modal-close-custom" id="modal-btn-close" aria-label="close" title="Close (Esc)">
-          <i class="fas fa-times"></i>
-        </button>
-        <figure class="image">
-          <img id="zoom-modal-img" src="" alt="Enlarged gallery view" style="max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; object-fit: contain; border-radius: 8px;">
+          </button>
+          <figcaption class="figure-caption">
+            <strong>Figure 1: Zatom-2 at a glance.</strong> A shared multiscale Transformer trains on 4M molecules (OMol25) and 1M crystals (OMat24) across generation, structure prediction, and energy/force prediction. Local atom layers capture tight 3D geometry, pool into global tokens to reason over the full structure, and map back to atoms before producing each task's outputs.
+          </figcaption>
         </figure>
-        <p class="is-size-6 has-text-dark mt-3 mb-1" id="zoom-modal-caption"></p>
-        <p class="is-size-7 has-text-grey mb-1">Click outside or press Esc to close</p>
-      </div>
-    </div>
-  </div>
 
-  <!-- BibTeX Section -->
-  <section class="section has-background-light" id="bibtex">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3 is-spaced has-text-centered section-title">BibTeX Citation</h2>
-      <div class="bibtex-box">
-        <button class="copy-bibtex-btn" id="btn-copy-bibtex">
-          <i class="far fa-copy mr-1"></i> Copy
-        </button>
-        <pre id="bibtex-code"><code>@article{cretu2026zatom2,
-  title   = {Zatom-2: Multitask Pretraining on Atomistic Data for Generative Modeling across Domains},
-  author  = {Cretu, Miruna and Abrudan, Alex and Panescu, Antonia and Perez, Tynan and Anand, Rishabh and Erichson, N. Benjamin and Mahoney, Michael W. and Blau, Samuel and Jacobson, Joseph and G{\'o}mez-Bombarelli, Rafael and Ying, Rex and Knowles, Tuomas and Lio, Pietro and Morehead, Alex},
-  journal = {arXiv preprint arXiv:2610.11454},
-  year    = {2026}
+        <div class="method-grid">
+          <div class="method-card">
+            <h3>1. Moving Noise into 3D Shapes (Flow Matching)</h3>
+            <p>
+              To generate a 3D structure, Zatom-2 starts from a random cloud of Gaussian points ($\mathbf{x}_0$) and learns a smooth velocity field pointing straight toward a realistic atomic arrangement ($\mathbf{x}_1$):
+            </p>
+            <div class="math-box">
+              $$\mathbf{x}_t = (1 - t)\mathbf{x}_0 + t\mathbf{x}_1, \qquad \mathbf{v}_t = \frac{\mathbf{x}_1 - \mathbf{x}_0}{\sigma_{\mathrm{data}}}$$
+            </div>
+            <p>
+              During generation, the model takes 200 small steps from $t=0$ (noise) to $t=1$ (finished structure). At any point along the way, it can estimate the clean final shape in a single step&mdash;and users can turn on force guidance to nudge samples toward calmer, lower-energy geometries.
+            </p>
+          </div>
+
+          <div class="method-card">
+            <h3>2. Three Design Choices That Make Multitask Training Work</h3>
+            <p>
+              Training one model to both create structures and predict quantum-level physics requires balancing competing tasks carefully. Three simple mechanisms keep training stable:
+            </p>
+            <ul class="method-list">
+              <li><strong>Predict discrete labels only when the shape is clear:</strong> Element identities, amino-acid letters, and crystal boxes are only supervised near the clean end of generation ($t \approx 1$), so the model isn't forced to guess chemistry from pure noise.</li>
+              <li><strong>Prevent "cheating" when conditioning on force:</strong> Zatom-2 can take a target average force level as a control dial during generation. Whenever that dial is active during training, built-in masks switch off the energy and force prediction losses so the model cannot leak the answer.</li>
+              <li><strong>Keep representations rotation-consistent:</strong> When a clean molecule or crystal is rotated in 3D, a lightweight auxiliary objective encourages the model's internal representation to rotate predictably as well, making energy and force predictions far more reliable.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Key Findings & Benchmarks -->
+    <section class="section" id="results">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">What We Found</span>
+          <h2 class="section-title">Results Across Molecules, Crystals &amp; Proteins</h2>
+          <p class="section-subtitle">
+            Explore the key experiments from our ICLR 2027 paper. Each tab summarizes what was tested, why it matters, and the exact benchmark numbers.
+          </p>
+        </div>
+
+        <div class="tablist-wrap">
+          <div class="tablist" role="tablist" aria-label="Result topics">
+            <button type="button" class="tab-btn" role="tab" id="tab-pretrain" aria-controls="panel-pretrain" aria-selected="true" tabindex="0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+              <span>Molecules &amp; Crystals</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-scaling" aria-controls="panel-scaling" aria-selected="false" tabindex="-1">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <span>Scaling Up</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-force" aria-controls="panel-force" aria-selected="false" tabindex="-1">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              <span>Force Control &amp; Cleanup</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-representations" aria-controls="panel-representations" aria-selected="false" tabindex="-1">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><line x1="8.5" y1="7.5" x2="10.5" y2="15.5"/><line x1="15.5" y1="7.5" x2="13.5" y2="15.5"/></svg>
+              <span>What the Model Learns</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-protein" aria-controls="panel-protein" aria-selected="false" tabindex="-1">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 15c6.667-6 13.333 0 20-6"/><path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"/><path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"/><path d="M2 9c6.667 6 13.333 0 20 6"/></svg>
+              <span>Proteins &amp; Drug Pockets</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 1: Molecules & Crystals -->
+        <div id="panel-pretrain" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-pretrain">
+          <div class="results-card">
+            <div class="results-card-head">
+              <div>
+                <h3>Step-by-Step Pretraining Gains on 5M Molecules &amp; Crystals (Table 1)</h3>
+                <p class="results-card-desc">
+                  Each row adds one ingredient over 80 training epochs: force conditioning (FC), structure prediction (Struct), crystal data (OMat24), energy/force prediction (F/E), and larger model size. <strong>AFD</strong> measures how closely generated molecules match real chemistry (lower is better), and <strong>Atomic Force</strong> is physical strain checked by an independent neural force field (UMA-S-1p2, lower is calmer).
+                </p>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="pub-table">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>Params</th>
+                    <th>What It Trains On</th>
+                    <th>Chem. Valid &uarr;</th>
+                    <th>Unique &uarr;</th>
+                    <th>Novelty &uarr;</th>
+                    <th>Dist. Gap (AFD) &darr;</th>
+                    <th>Crystal Valid &uarr;</th>
+                    <th>Avg. Force &darr;</th>
+                    <th>Force Error &darr;</th>
+                    <th>Force Control (AUROC) &uarr;</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Real Dataset (Reference)</td>
+                    <td>&mdash;</td>
+                    <td>OMol25 / OMat24</td>
+                    <td>0.846</td>
+                    <td>&mdash;</td>
+                    <td>&mdash;</td>
+                    <td>0.0025</td>
+                    <td>0.791</td>
+                    <td>1.311</td>
+                    <td>&mdash;</td>
+                    <td>&mdash;</td>
+                  </tr>
+                  <tr>
+                    <td>Zatom-1 (prior release)</td>
+                    <td>Large</td>
+                    <td>Molecules &middot; Gen only</td>
+                    <td>0.941<sup>*</sup></td>
+                    <td>0.614</td>
+                    <td>0.218</td>
+                    <td>0.047</td>
+                    <td>&mdash;</td>
+                    <td>29.547</td>
+                    <td>&mdash;</td>
+                    <td>&mdash;</td>
+                  </tr>
+                  <tr>
+                    <td>Zatom-2 (I)</td>
+                    <td>70M</td>
+                    <td>Molecules &middot; Gen</td>
+                    <td>0.840</td>
+                    <td>0.923</td>
+                    <td>0.349</td>
+                    <td>0.016</td>
+                    <td>&mdash;</td>
+                    <td>1.154</td>
+                    <td>0.827</td>
+                    <td>0.586</td>
+                  </tr>
+                  <tr>
+                    <td>Zatom-2 (II)</td>
+                    <td>70M</td>
+                    <td>Molecules &middot; Gen + FC</td>
+                    <td>0.823</td>
+                    <td>0.898</td>
+                    <td>0.354</td>
+                    <td>0.017</td>
+                    <td>&mdash;</td>
+                    <td>1.252</td>
+                    <td>0.791</td>
+                    <td>0.662</td>
+                  </tr>
+                  <tr>
+                    <td>Zatom-2 (III)</td>
+                    <td>70M</td>
+                    <td>Molecules &middot; Gen + Struct + FC</td>
+                    <td>0.846</td>
+                    <td>0.885</td>
+                    <td>0.368</td>
+                    <td>0.019</td>
+                    <td>&mdash;</td>
+                    <td>1.627</td>
+                    <td>0.722</td>
+                    <td>0.730</td>
+                  </tr>
+                  <tr>
+                    <td>Zatom-2 (IV)</td>
+                    <td>140M</td>
+                    <td>Molecules + Crystals &middot; Gen + Struct + FC</td>
+                    <td>0.836</td>
+                    <td>0.884</td>
+                    <td>0.354</td>
+                    <td>0.018</td>
+                    <td>0.727</td>
+                    <td>1.595</td>
+                    <td>0.740</td>
+                    <td>0.713</td>
+                  </tr>
+                  <tr>
+                    <td>Zatom-2 (V)</td>
+                    <td>140M</td>
+                    <td>Molecules + Crystals &middot; + Energy &amp; Forces</td>
+                    <td><strong>0.851</strong></td>
+                    <td>0.899</td>
+                    <td>0.365</td>
+                    <td>0.019</td>
+                    <td><strong>0.748</strong></td>
+                    <td>1.599</td>
+                    <td>0.688</td>
+                    <td>0.757</td>
+                  </tr>
+                  <tr class="row-highlight">
+                    <td>Zatom-2 (VI) &mdash; <em>flagship</em></td>
+                    <td>270M</td>
+                    <td>Molecules + Crystals &middot; + Energy &amp; Forces</td>
+                    <td>0.850</td>
+                    <td>0.895</td>
+                    <td><strong>0.373</strong></td>
+                    <td><strong>0.016</strong></td>
+                    <td><strong>0.748</strong></td>
+                    <td><strong>1.269</strong></td>
+                    <td><strong>0.616</strong></td>
+                    <td><strong>0.817</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note">
+              <sup>*</sup>Zatom-1 looks high on largest-fragment validity only because it breaks molecules apart into ~56 disconnected pieces (keeping just 12.5% of atoms and passing only 1.0% of PoseBusters checks). Zatom-2 keeps molecules intact as connected structures (34.8%&ndash;37.0% PoseBusters pass), and adding energy/force training cuts worst-case atomic force spikes from 7.31 down to 4.12 eV/&Aring; (Table 21).
+            </p>
+          </div>
+
+          <div class="split-grid">
+            <div class="results-card">
+              <h3>Standard Molecule &amp; Crystal Benchmarks (Table 2)</h3>
+              <p class="results-card-desc" style="margin-bottom: 0.9rem;">
+                Even when trained from scratch on classic benchmarks, Zatom-2 is highly competitive: <strong>96.90%</strong> valid drug-like molecules on GEOM-Drugs, <strong>95.72%</strong> on QM9, <strong>64.00%</strong> crystal structure prediction match rate on MP20 (Table 20), and <strong>7.7&times;</strong> more stable, unique, and novel crystals (MetaSUN) than Zatom-1-L.
+              </p>
+              <div class="table-scroll">
+                <table class="pub-table">
+                  <thead>
+                    <tr>
+                      <th>Benchmark &amp; Model</th>
+                      <th>Chem. Valid (%) &uarr;</th>
+                      <th>Geometry Check (PB) &uarr;</th>
+                      <th>Both Pass &uarr;</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="row-group"><td colspan="4">(a) GEOM-Drugs: Generating Drug-Like 3D Molecules</td></tr>
+                    <tr><td>SemlaFlow</td><td>93.9</td><td>87.5</td><td>82.16</td></tr>
+                    <tr><td>ADiT</td><td>95.3</td><td>85.3</td><td>81.29</td></tr>
+                    <tr><td>Zatom-1</td><td>93.6</td><td>94.1</td><td>88.08</td></tr>
+                    <tr><td>TABASCO</td><td>97.6</td><td>91.6</td><td>89.40</td></tr>
+                    <tr class="row-highlight"><td>Zatom-2</td><td><strong>96.90</strong></td><td>91.47</td><td><strong>88.63</strong></td></tr>
+                    <tr class="row-group"><td colspan="4">(b) MP20: Generating Stable, Unique &amp; Novel Crystals</td></tr>
+                    <tr><td>ADiT (joint QM9+MP20)</td><td colspan="2">MetaSUN crystal yield (%) &uarr;</td><td>1.00</td></tr>
+                    <tr><td>Crystalformer / SymmCD</td><td colspan="2">MetaSUN crystal yield (%) &uarr;</td><td>3.10 / 2.40</td></tr>
+                    <tr><td>Zatom-1-L (joint QM9+MP20, 160M)</td><td colspan="2">MetaSUN crystal yield (%) &uarr;</td><td>0.64</td></tr>
+                    <tr class="row-best"><td>Zatom-2 (joint QM9+MP20)</td><td colspan="2"><strong>MetaSUN yield (7.7&times; Zatom-1-L)</strong></td><td><strong>4.92</strong></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="results-card">
+              <h3>Fixing Guided Crystal Accuracy with Rebalanced Weights (Table 9)</h3>
+              <p class="results-card-desc" style="margin-bottom: 0.9rem;">
+                In our initial multitask model (V), turning down the crystal-box loss weights caused large force errors when force guidance was switched on for crystals. Continuing training for just 10 more epochs with restored crystal loss weights (<code>10/1/1</code>) fixes the issue completely&mdash;and also pushes downstream protein transfer to <strong>80.7%</strong>.
+              </p>
+              <div class="table-scroll">
+                <table class="pub-table">
+                  <thead>
+                    <tr>
+                      <th>Model (Guided Crystal Prediction)</th>
+                      <th>Match Rate &uarr;</th>
+                      <th>Coord. Error &darr;</th>
+                      <th>Median Force &darr;</th>
+                      <th>Target Error &darr;</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Zatom-2 (IV, 140M, no E/F head)</td><td>0.446</td><td>0.225</td><td>2.765</td><td>1.703</td></tr>
+                    <tr><td>Zatom-2 (V, 140M, low crystal weight)</td><td>0.294</td><td>0.349</td><td>32.458</td><td>30.553</td></tr>
+                    <tr><td>Zatom-2 (VI, 270M)</td><td>0.460</td><td>0.321</td><td>18.867</td><td>17.380</td></tr>
+                    <tr class="row-best"><td>Zatom-2 (V, +10 ep. restored weights)</td><td><strong>0.462</strong></td><td><strong>0.247</strong></td><td><strong>4.390</strong></td><td><strong>2.948</strong></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="table-note">
+                Restoring the crystal geometry weights cuts guided force error by <strong>10.4&times;</strong> (30.55 &rarr; 2.95 eV/&Aring;) and raises crystal match rate from 29.4% to <strong>46.2%</strong>, while keeping molecular structure prediction just as strong (1.757 &Aring; RMSD, 0.625 eV/&Aring; force error).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 2: Scaling Up -->
+        <div id="panel-scaling" class="tab-panel" role="tabpanel" aria-labelledby="tab-scaling">
+          <div class="results-card">
+            <div class="results-card-head">
+              <div>
+                <h3>More Data and Bigger Models Both Help (Figure 3)</h3>
+                <p class="results-card-desc">
+                  Does atomistic pretraining actually scale like language models? Comparing 500k structures per domain against the full 5M dataset at two model sizes (140M and 270M parameters) shows steady gains across both molecules and crystals.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="figure-zoom-btn max-h-figure"
+              data-zoom-src="static/images/figure3_scaling.png"
+              data-caption="<strong>Figure 3: Scaling data and model size.</strong> Validation quality improves steadily when moving from 500k structures per domain to the full 5M dataset, and again when doubling model capacity from 140M to 270M parameters."
+            >
+              <img src="static/images/figure3_scaling.png" alt="Figure 3: Model and data scaling curves across molecules and crystals" width="3150" height="940" loading="lazy" decoding="async">
+              <span class="zoom-chip" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                Zoom figure
+              </span>
+            </button>
+
+            <div class="callout-grid">
+              <div class="callout-box">
+                <div class="callout-kicker">More Diverse Data</div>
+                <div class="callout-stat">5M Beats 500k/Domain</div>
+                <p class="callout-text">Training on the full OMol25 + OMat24 corpus consistently outperforms smaller subsets on every molecule and crystal metric.</p>
+              </div>
+              <div class="callout-box">
+                <div class="callout-kicker">Larger Backbone</div>
+                <div class="callout-stat">140M &rarr; 270M</div>
+                <p class="callout-text">Doubling the Transformer depth improves both data regimes, lifting crystal structure match rate from 0.294 to 0.460 and lowering molecule AFD to 0.016.</p>
+              </div>
+              <div class="callout-box">
+                <div class="callout-kicker">Fair Compute Comparison</div>
+                <div class="callout-stat">Matched 80M Samples</div>
+                <p class="callout-text">Even when holding total training samples fixed at 80 million, combining broader data diversity with a larger model delivers the best accuracy.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 3: Force Control & Cleanup -->
+        <div id="panel-force" class="tab-panel" role="tabpanel" aria-labelledby="tab-force">
+          <div class="results-card">
+            <div class="results-card-head">
+              <div>
+                <h3>Dialing Physical Strain &amp; Instant Zero-Shot Cleanup (Figure 2 &amp; Tables 22&ndash;23)</h3>
+                <p class="results-card-desc">
+                  Because Zatom-2 learns what relaxed vs. strained atomic geometries look like, you can ask for a specific average force level during generation&mdash;or hand it a noisy, rattled structure and ask for a calm one in a single forward pass.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="figure-zoom-btn max-h-figure"
+              data-zoom-src="static/images/force_conditioning_self_consistency.png"
+              data-caption="<strong>Figure 2: Requested vs. measured atomic force.</strong> Across molecule generation (OMol25) and structure prediction (GEOM-ORCA6 and ANI2x), structures generated by Zatom-2 closely follow the physical force level requested by the user."
+            >
+              <img src="static/images/force_conditioning_self_consistency.png" alt="Figure 2: Requested versus measured atomic force across OMol25, GEOM-ORCA6, and ANI2x" width="3050" height="1005" loading="lazy" decoding="async">
+              <span class="zoom-chip" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                Zoom figure
+              </span>
+            </button>
+
+            <div class="callout-grid">
+              <div class="callout-box">
+                <div class="callout-kicker">Clean Regime Separation</div>
+                <div class="callout-stat">0.76&ndash;1.00 AUROC</div>
+                <p class="callout-text">Generated structures reliably separate relaxed, near-equilibrium shapes from high-force geometries, tracking target forces within 0.69&ndash;0.93 eV/&Aring;.</p>
+              </div>
+              <div class="callout-box">
+                <div class="callout-kicker">Same Molecule, Different Strain</div>
+                <div class="callout-stat">45 / 45 Followed the Dial</div>
+                <p class="callout-text">Holding a molecule's bond graph fixed and sweeping the force dial from 0.05 to 5.0 eV/&Aring; produces a positive correlation on 100% of test molecules (median &rho; = 0.800, 0.977 AUROC).</p>
+              </div>
+              <div class="callout-box">
+                <div class="callout-kicker">One-Shot Structure Cleanup</div>
+                <div class="callout-stat">50 / 50 Improved in 0.075&thinsp;s</div>
+                <p class="callout-text">Given rattled molecules or crystals (&sigma; = 0.30 &Aring;), one pass of frozen Zatom-2 at a low-force setting cuts median strain from 9.66 &rarr; 2.86 eV/&Aring; (molecules) and 5.24 &rarr; 2.42 eV/&Aring; (crystals).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 4: What the Model Learns -->
+        <div id="panel-representations" class="tab-panel" role="tabpanel" aria-labelledby="tab-representations">
+          <div class="results-card">
+            <div class="results-card-head">
+              <div>
+                <h3>Inside Zatom-2's Learned Representations</h3>
+                <p class="results-card-desc">
+                  Why does adding energy and force supervision help downstream generation and protein design? Peeking inside Zatom-2's hidden layers shows much cleaner chemical and biological organization.
+                </p>
+              </div>
+
+              <div class="segmented" data-segmented-group="rep" role="group" aria-label="Select representation view">
+                <button type="button" class="seg-btn" data-view-target="rep-view-omol25" aria-pressed="true">Chemical Environments (Fig. 16)</button>
+                <button type="button" class="seg-btn" data-view-target="rep-view-joint" aria-pressed="false">Molecules vs. Crystals (Fig. 15)</button>
+                <button type="button" class="seg-btn" data-view-target="rep-view-protein" aria-pressed="false">Unseen Proteins (Fig. 4)</button>
+              </div>
+            </div>
+
+            <div id="rep-view-omol25">
+              <button
+                type="button"
+                class="figure-zoom-btn max-h-figure"
+                data-zoom-src="static/images/element_embeddings_omol25_pca.png"
+                data-caption="<strong>Figure 16: How Zatom-2 represents atoms in different chemical settings.</strong> Comparing internal atom embeddings for H, C, N, and O without (left) vs. with (right) energy and force training shows much tighter clustering by chemical environment."
+              >
+                <img src="static/images/element_embeddings_omol25_pca.png" alt="Figure 16: PCA comparison of atom embeddings across OMol25 chemical subsets" width="1586" height="1974" loading="lazy" decoding="async">
+                <span class="zoom-chip" aria-hidden="true">Zoom figure</span>
+              </button>
+              <p class="figure-caption">
+                <strong>Figure 16: Sharper chemical understanding.</strong> Training with energies and forces lifts 10-nearest-neighbor chemical-environment accuracy by <strong>+12.6 to +14.9 percentage points</strong> for hydrogen (33.6% &rarr; 47.5%), carbon (32.3% &rarr; 47.2%), nitrogen (37.3% &rarr; 52.1%), and oxygen (33.5% &rarr; 46.1%), improving 11 of 12 tested elements.
+              </p>
+            </div>
+
+            <div id="rep-view-joint" class="is-hidden-panel">
+              <button
+                type="button"
+                class="figure-zoom-btn max-h-figure"
+                data-zoom-src="static/images/element_embeddings_joint_pca.png"
+                data-caption="<strong>Figure 15: Shared element embeddings across molecules and crystals.</strong> For elements like O, P, N, and Br, Zatom-2 aligns shared atomic features while still telling molecular (orange/red) and solid-state crystal (blue) environments apart."
+              >
+                <img src="static/images/element_embeddings_joint_pca.png" alt="Figure 15: Shared atom embeddings across molecules and crystals" width="1579" height="1974" loading="lazy" decoding="async">
+                <span class="zoom-chip" aria-hidden="true">Zoom figure</span>
+              </button>
+              <p class="figure-caption">
+                <strong>Figure 15: Bridging molecules and crystals without blurring them together.</strong> Zatom-2 builds partially aligned representations for shared elements (O, P, N, Br) across organic molecules and inorganic solids while keeping the two physical environments clearly separable.
+              </p>
+            </div>
+
+            <div id="rep-view-protein" class="is-hidden-panel">
+              <button
+                type="button"
+                class="figure-zoom-btn max-h-figure"
+                data-zoom-src="static/images/protein_embeddings.png"
+                data-caption="<strong>Figure 4: Clean amino-acid clustering and local editing behavior on unseen proteins.</strong> Left: 2D visualization of amino-acid representations on held-out proteins. Right: nudging one amino acid's representation moves only that amino acid's atoms without disturbing the rest of the protein."
+              >
+                <img src="static/images/protein_embeddings.png" alt="Figure 4: Protein amino acid clustering and localized perturbation sensitivity" width="1826" height="590" loading="lazy" decoding="async">
+                <span class="zoom-chip" aria-hidden="true">Zoom figure</span>
+              </button>
+              <p class="figure-caption">
+                <strong>Figure 4: Better protein organization &amp; clean local control.</strong> Pretraining on chemistry lifts amino-acid clustering purity on unseen proteins from 84.8% to <strong>88.1%</strong> and boosts cluster separation by <strong>+64%</strong> (228.1 &rarr; <strong>374.9</strong>). Perturbing a single residue's hidden state produces <strong>4.3&times; stronger response</strong> on that residue (12.50 vs. 2.88 &Aring;&sup2; MSE) with almost zero unintended drift elsewhere (&lt;0.001 &Aring;&sup2;).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 5: Proteins & Drug Pockets -->
+        <div id="panel-protein" class="tab-panel" role="tabpanel" aria-labelledby="tab-protein">
+          <!-- SCOPe-2k Table Card -->
+          <div class="results-card">
+            <div class="results-card-head">
+              <div>
+                <h3>Transferring Chemistry Pretraining to Protein Design (Tables 3 &amp; 11)</h3>
+                <p class="results-card-desc">
+                  Each model is fine-tuned on just <strong>2,000 short proteins</strong> (50&ndash;128 amino acids) and tested on both short proteins and <strong>longer unseen lengths (129&ndash;256 amino acids)</strong> across 3 random seeds (49,224 independent ESMFold2 refolds per model). <strong>Designability</strong> asks whether an independent folding model recovers the designed 3D shape; <strong>Novelty</strong> measures how many folds are genuinely new (symmetric $\mathrm{TM}_{\mathrm{geo}} &lt; 0.5$).
+                </p>
+              </div>
+
+              <div class="segmented" data-segmented-group="scope" role="group" aria-label="Select protein benchmark view">
+                <button type="button" class="seg-btn" data-view-target="scope-view-base" aria-pressed="true">140M Base + Restored Weights</button>
+                <button type="button" class="seg-btn" data-view-target="scope-view-small" aria-pressed="false">70M Molecule-Only Pretraining</button>
+              </div>
+            </div>
+
+            <div id="scope-view-base">
+              <div class="table-scroll">
+                <table class="pub-table">
+                  <thead>
+                    <tr>
+                      <th>Starting Weights (140M Model)</th>
+                      <th>Designable (%) &uarr;</th>
+                      <th>Per-Seq. Pass (%) &uarr;</th>
+                      <th>Unique Folds &uarr;</th>
+                      <th>Novelty (%) &uarr;</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="row-group"><td colspan="5">(a) Same Length as Training (50&ndash;128 Amino Acids)</td></tr>
+                    <tr><td>RFdiffusion3 (~170M, specialist baseline)</td><td><strong>91.07 &plusmn; 0.63</strong></td><td><strong>67.61 &plusmn; 1.18</strong></td><td>435.0 &plusmn; 11.5</td><td>12.44 &plusmn; 0.95</td></tr>
+                    <tr><td>Trained from Scratch (no pretraining)</td><td>88.22 &plusmn; 0.26</td><td>61.35 &plusmn; 0.14</td><td>400.3 &plusmn; 5.0</td><td>10.96 &plusmn; 0.53</td></tr>
+                    <tr><td>Zatom-2 (IV, without force conditioning)</td><td>86.30 &plusmn; 1.12</td><td>59.99 &plusmn; 1.61</td><td>432.0 &plusmn; 6.1</td><td>13.50 &plusmn; 1.36</td></tr>
+                    <tr><td>Zatom-2 (IV): Gen + Structure</td><td>89.68 &plusmn; 0.84</td><td>62.40 &plusmn; 2.08</td><td>439.0 &plusmn; 5.0</td><td>14.01 &plusmn; 0.71</td></tr>
+                    <tr class="row-highlight"><td>Zatom-2 (V): + Energy &amp; Force Pretraining</td><td>89.09 &plusmn; 1.61</td><td>63.39 &plusmn; 1.98</td><td>453.7 &plusmn; 9.0</td><td>16.26 &plusmn; 1.17</td></tr>
+                    <tr class="row-best"><td>Zatom-2 (V, +10 ep. restored 10/1/1 weights)</td><td>89.29 &plusmn; 0.39</td><td>64.13 &plusmn; 0.92</td><td><strong>477.7 &plusmn; 12.5</strong></td><td><strong>18.21 &plusmn; 1.51</strong></td></tr>
+
+                    <tr class="row-group"><td colspan="5">(b) Longer Than Training (129&ndash;256 Amino Acids, Out-of-Distribution)</td></tr>
+                    <tr><td>RFdiffusion3 (~170M, specialist baseline)</td><td>54.04 &plusmn; 1.81</td><td>28.37 &plusmn; 1.19</td><td>455.3 &plusmn; 8.3</td><td>70.84 &plusmn; 0.27</td></tr>
+                    <tr><td>Trained from Scratch (no pretraining)</td><td>67.81 &plusmn; 1.33</td><td>34.68 &plusmn; 0.20</td><td>470.7 &plusmn; 17.6</td><td>63.26 &plusmn; 2.05</td></tr>
+                    <tr><td>Zatom-2 (IV, without force conditioning)</td><td>62.96 &plusmn; 1.18</td><td>33.91 &plusmn; 0.67</td><td>498.3 &plusmn; 7.4</td><td>73.34 &plusmn; 2.65</td></tr>
+                    <tr><td>Zatom-2 (IV): Gen + Structure</td><td>68.00 &plusmn; 2.22</td><td>37.69 &plusmn; 0.86</td><td>539.3 &plusmn; 20.4</td><td>74.49 &plusmn; 1.54</td></tr>
+                    <tr class="row-highlight"><td>Zatom-2 (V): + Energy &amp; Force Pretraining</td><td>74.80 &plusmn; 1.06</td><td>45.79 &plusmn; 0.82</td><td>618.7 &plusmn; 3.2</td><td>75.38 &plusmn; 1.12</td></tr>
+                    <tr class="row-best"><td>Zatom-2 (V, +10 ep. restored 10/1/1 weights)</td><td><strong>80.73 &plusmn; 1.41</strong></td><td><strong>51.23 &plusmn; 1.12</strong></td><td><strong>680.7 &plusmn; 12.9</strong></td><td><strong>80.16 &plusmn; 1.42</strong></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="table-note">
+                The advantage grows even wider on the longest proteins (193&ndash;256 amino acids, Table 12): Zatom-2 reaches <strong>71.5%</strong> (Config V) and <strong>82.6%</strong> (with restored crystal weights), compared to 61.5% from scratch and 37.5% for RFdiffusion3. Under a strict &lt;1.0 &Aring; error bar, 44.0%&ndash;49.7% of generated proteins pass&mdash;above the 41.1% refolding baseline of natural SCOPe proteins.
+              </p>
+            </div>
+
+            <div id="scope-view-small" class="is-hidden-panel">
+              <div class="table-scroll">
+                <table class="pub-table">
+                  <thead>
+                    <tr>
+                      <th>Starting Weights (70M Model, Molecules Only)</th>
+                      <th>Designable (%) &uarr;</th>
+                      <th>Per-Seq. Pass (%) &uarr;</th>
+                      <th>Unique Folds &uarr;</th>
+                      <th>Novelty (%) &uarr;</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="row-group"><td colspan="5">(a) Same Length as Training (50&ndash;128 Amino Acids)</td></tr>
+                    <tr><td>Trained from Scratch (70M)</td><td>86.73 &plusmn; 0.49</td><td>58.97 &plusmn; 0.49</td><td>425.0 &plusmn; 5.0</td><td>12.53 &plusmn; 1.40</td></tr>
+                    <tr><td>Zatom-2 (I): Molecule Gen only</td><td>86.27 &plusmn; 0.89</td><td>59.72 &plusmn; 0.95</td><td>445.3 &plusmn; 9.1</td><td>16.98 &plusmn; 3.00</td></tr>
+                    <tr><td>Zatom-2 (II): + Force Conditioning</td><td>84.13 &plusmn; 0.59</td><td>55.44 &plusmn; 1.17</td><td>476.7 &plusmn; 5.5</td><td>19.37 &plusmn; 1.58</td></tr>
+                    <tr class="row-highlight"><td>Zatom-2 (III): + Structure Prediction</td><td>85.39 &plusmn; 1.03</td><td>56.86 &plusmn; 1.12</td><td><strong>491.3 &plusmn; 4.2</strong></td><td><strong>22.05 &plusmn; 0.28</strong></td></tr>
+
+                    <tr class="row-group"><td colspan="5">(b) Longer Than Training (129&ndash;256 Amino Acids, Out-of-Distribution)</td></tr>
+                    <tr><td>Trained from Scratch (70M)</td><td>53.78 &plusmn; 1.75</td><td>26.86 &plusmn; 1.50</td><td>417.0 &plusmn; 10.1</td><td>66.64 &plusmn; 2.36</td></tr>
+                    <tr><td>Zatom-2 (I): Molecule Gen only</td><td>53.61 &plusmn; 1.37</td><td>28.36 &plusmn; 0.63</td><td>448.0 &plusmn; 9.5</td><td>73.62 &plusmn; 2.93</td></tr>
+                    <tr><td>Zatom-2 (II): + Force Conditioning</td><td>55.31 &plusmn; 2.64</td><td>30.13 &plusmn; 1.77</td><td>473.0 &plusmn; 19.1</td><td>80.91 &plusmn; 1.19</td></tr>
+                    <tr class="row-highlight"><td>Zatom-2 (III): + Structure Prediction</td><td><strong>66.54 &plusmn; 0.92</strong></td><td><strong>37.78 &plusmn; 1.05</strong></td><td><strong>601.0 &plusmn; 6.2</strong></td><td><strong>84.20 &plusmn; 1.28</strong></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="table-note">
+                Even with zero crystal data and half the parameters (70M), pretraining on OMol25 molecules alone raises long-protein design success by <strong>+12.8 percentage points</strong> (53.8% &rarr; 66.5%), already beating 170M RFdiffusion3 (54.0%).
+              </p>
+            </div>
+
+            <div class="callout-grid">
+              <div class="callout-box">
+                <div class="callout-kicker">Physical Sanity Checks (Table 13)</div>
+                <div class="callout-stat">~3&times; Fewer Atomic Clashes</div>
+                <p class="callout-text">Across 30,765 raw generated proteins, Zatom-2 (V) is clash-free on 83.2% of short and 48.9% of long proteins, lowers atomic forces by 33%&ndash;38%, and matches natural protein cohesive energy (&minus;9.04 vs. &minus;9.03 eV/atom).</p>
+              </div>
+              <div class="callout-box">
+                <div class="callout-kicker">Second-Opinion Folding Check (Table 14)</div>
+                <div class="callout-stat">88.0% Independent Agreement</div>
+                <p class="callout-text">Re-checking 200 generated proteins per model with a separate folding model (ESMFold v1) agrees 92.8% on short and 88.0% on long proteins, with Zatom-2 (V) leading consensus (66.0%).</p>
+              </div>
+              <div class="callout-box">
+                <div class="callout-kicker">Data-Leakage Audit (Table 15)</div>
+                <div class="callout-stat">Zero Protein Chains Leaked</div>
+                <p class="callout-text">Scanning all 3.99M OMol25 molecules finds zero full protein chains (just 0.073% tiny 6 &Aring; active-site fragments), and removing similar folds still leaves Zatom-2 (V) clearly ahead.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- SPINDR Binder Design Table Card -->
+          <div class="results-card">
+            <div class="results-card-head">
+              <div>
+                <h3>Designing Protein Pockets Around Drug Molecules on SPINDR (Table 24)</h3>
+                <p class="results-card-desc">
+                  Without changing a single layer of the architecture, Zatom-2 can hold a small-molecule drug fixed in 3D and generate a full-atom protein pocket around it. Evaluated across 1,000 generated complexes spanning 137 unseen test drugs (3-seed mean &plusmn; std.).
+                </p>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="pub-table">
+                <thead>
+                  <tr>
+                    <th>Starting Weights (SPINDR Benchmark)</th>
+                    <th>Designable &lt;1.5 &Aring; (%) &uarr;</th>
+                    <th>Per-Seq. Pass (%) &uarr;</th>
+                    <th>Unique Folds &uarr;</th>
+                    <th>Novelty (%) &uarr;</th>
+                    <th>Clash-Free (%) &uarr;</th>
+                    <th>Pocket Strain (eV/&Aring;) &darr;</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Trained from Scratch (140M)</td>
+                    <td>4.37 &plusmn; 0.31</td>
+                    <td>1.26 &plusmn; 0.04</td>
+                    <td>27.7 &plusmn; 3.1</td>
+                    <td>13.72 &plusmn; 1.82</td>
+                    <td>11.10 &plusmn; 0.95</td>
+                    <td>2.23 &plusmn; 0.07</td>
+                  </tr>
+                  <tr class="row-best">
+                    <td>Zatom-2 (V): Chemistry + Physics Pretrained</td>
+                    <td><strong>6.90 &plusmn; 0.36</strong></td>
+                    <td><strong>1.82 &plusmn; 0.16</strong></td>
+                    <td><strong>48.7 &plusmn; 0.6</strong></td>
+                    <td><strong>24.71 &plusmn; 3.14</strong></td>
+                    <td><strong>14.60 &plusmn; 1.35</strong></td>
+                    <td><strong>1.33 &plusmn; 0.03</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note">
+              Pretraining lifts strict &lt;1.5 &Aring; pocket design success by <strong>1.58&times;</strong> (and from 9.33% to 14.10% at &lt;2.0 &Aring;), expands structural diversity by <strong>1.76&times;</strong>, nearly triples interfaces free of &gt;10 eV/&Aring; force spikes (8.8% &rarr; 24.1%), and halves pocket strain even among already clash-free designs (1.71 &rarr; 0.84 eV/&Aring;). Note that these computational metrics assess local 3D geometric plausibility and refoldability (with post-hoc MPNN sequence design) rather than wet-lab binding affinity.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Visual Showcase -->
+    <section class="section section-band" id="gallery">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Visual Showcase</span>
+          <h2 class="section-title">Raw 3D Structures Generated by Zatom-2</h2>
+          <p class="section-subtitle">
+            Every structure below is a direct, unpolished output from Zatom-2&mdash;no energy minimization, geometry repair, or manual filtering. Click any panel to zoom in.
+          </p>
+        </div>
+
+        <div class="gallery-grid">
+          <article class="gallery-card">
+            <button
+              type="button"
+              class="figure-zoom-btn"
+              data-zoom-src="static/images/generated_omol25_molstar_full.png"
+              data-caption="<strong>Small Molecules (OMol25)</strong> &mdash; Twelve diverse molecules generated directly by Zatom-2 spanning biomolecules, electrolytes, metal complexes, and reactive chemistry, with no cleanup."
+            >
+              <img src="static/images/generated_omol25_molstar.png" alt="Gallery of twelve generated small molecules from Zatom-2" width="1260" height="1140" loading="lazy" decoding="async">
+              <span class="zoom-chip" aria-hidden="true">Zoom</span>
+            </button>
+            <div class="gallery-body">
+              <span class="gallery-tag mol">Molecules &middot; OMol25</span>
+              <h3>Diverse Organic &amp; Metal Chemistry</h3>
+              <p>Twelve generated molecules spanning biomolecules, battery electrolytes, metal complexes, and reactive compounds.</p>
+            </div>
+          </article>
+
+          <article class="gallery-card">
+            <button
+              type="button"
+              class="figure-zoom-btn"
+              data-zoom-src="static/images/generated_omat24_molstar.png"
+              data-caption="<strong>Repeating Crystals (OMat24)</strong> &mdash; Nine generated inorganic crystals shown as 2&times;2&times;2 repeating blocks with unit-cell outlines, directly from Zatom-2 without relaxation."
+            >
+              <img src="static/images/generated_omat24_molstar.png" alt="Gallery of nine generated inorganic crystals from Zatom-2" width="1260" height="1140" loading="lazy" decoding="async">
+              <span class="zoom-chip" aria-hidden="true">Zoom</span>
+            </button>
+            <div class="gallery-body">
+              <span class="gallery-tag mat">Crystals &middot; OMat24</span>
+              <h3>3D Inorganic Materials</h3>
+              <p>Nine inorganic crystal lattices visualized as 2&times;2&times;2 repeating blocks with their predicted unit-cell boxes.</p>
+            </div>
+          </article>
+
+          <article class="gallery-card">
+            <button
+              type="button"
+              class="figure-zoom-btn"
+              data-zoom-src="static/images/generated_proteins_molstar.png"
+              data-caption="<strong>Proteins (SCOPe)</strong> &mdash; Brand-new protein folds across helical bundles, mixed helix/sheet architectures, and beta-sheet folds, colored from start (blue) to end (red)."
+            >
+              <img src="static/images/generated_proteins_molstar.png" alt="Gallery of generated protein folds from Zatom-2" width="1260" height="1140" loading="lazy" decoding="async">
+              <span class="zoom-chip" aria-hidden="true">Zoom</span>
+            </button>
+            <div class="gallery-body">
+              <span class="gallery-tag prot">Proteins &middot; SCOPe-2k</span>
+              <h3>Brand-New Protein Folds</h3>
+              <p>Realistic helical bundles, mixed domains, and sheet-rich proteins learned by transferring 5M chemistry structures to 2,000 proteins.</p>
+            </div>
+          </article>
+
+          <article class="gallery-card">
+            <button
+              type="button"
+              class="figure-zoom-btn"
+              data-zoom-src="static/images/generated_spindr_molstar.png"
+              data-caption="<strong>Drug-Binding Pockets (SPINDR, Fig. 14)</strong> &mdash; Nine generated protein pockets wrapped around held-out drug molecules (132&ndash;274 amino acids across nine distinct shapes), all clash-free, refolding within 1.5 &Aring; of the designed backbone, and showing low atomic strain (0.23&ndash;1.08 eV/&Aring;)."
+            >
+              <img src="static/images/generated_spindr_molstar.png" alt="Gallery of nine generated protein binding pockets around small-molecule drugs" width="1260" height="1140" loading="lazy" decoding="async">
+              <span class="zoom-chip" aria-hidden="true">Zoom</span>
+            </button>
+            <div class="gallery-body">
+              <span class="gallery-tag spindr">Pockets &middot; SPINDR</span>
+              <h3>Drug-Binding Protein Pockets</h3>
+              <p>Nine clash-free, refoldable protein pockets (132&ndash;274 amino acids) shaped directly around held-out small-molecule drugs.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Get Started & Open Weights -->
+    <section class="section" id="quickstart">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Open Code &amp; Weights</span>
+          <h2 class="section-title">Try Zatom-2 in Minutes</h2>
+          <p class="section-subtitle">
+            Install Zatom-2 from PyPI, download any of our 25 open checkpoints from Hugging Face with automatic checksum verification, and generate your first 3D structure&mdash;or browse our full Python API documentation.
+          </p>
+        </div>
+
+        <div class="container-prose">
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span class="code-panel-title">bash &middot; Install &amp; Generate with Zatom-2</span>
+              <button type="button" class="copy-btn" data-copy-target="quickstart-code">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre id="quickstart-code"><code><span class="code-comment"># 1. Install the Nucleus framework and Zatom-2</span>
+uv venv &amp;&amp; source .venv/bin/activate
+uv pip install zatom-nucleus zatom2
+
+<span class="code-comment"># 2. Download the flagship 270M model (Config VI)</span>
+nucleus list-available
+nucleus install zatom2
+
+<span class="code-comment"># 3. Generate a molecule, or fetch our protein &amp; drug-pocket checkpoints</span>
+zatom2 design inputs=models/zatom2/docs/examples/demo.json out_dir=logs/demo
+nucleus install zatom2-table11-scope-from-joint-properties-force-conditioned-mat10-1-1
+nucleus install zatom2-table24-spindr-from-joint-properties-force-conditioned</code></pre>
+          </div>
+
+          <div class="ckpt-chips" aria-label="Popular ICLR 2027 checkpoints">
+            <a class="ckpt-chip" href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table1-zatom2-l-omol25-omat24-joint-properties-force-conditioned" target="_blank" rel="noopener noreferrer">
+              <span class="ckpt-chip-badge">Flagship</span> zatom2 (270M)
+            </a>
+            <a class="ckpt-chip" href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table9-omol25-omat24-joint-properties-force-conditioned-mat10-1-1" target="_blank" rel="noopener noreferrer">
+              <span class="ckpt-chip-badge">Table 9</span> Rebalanced Base
+            </a>
+            <a class="ckpt-chip" href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table11-scope-from-joint-properties-force-conditioned-mat10-1-1" target="_blank" rel="noopener noreferrer">
+              <span class="ckpt-chip-badge">Table 11</span> Proteins (80.7% Long)
+            </a>
+            <a class="ckpt-chip" href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table24-spindr-from-joint-properties-force-conditioned" target="_blank" rel="noopener noreferrer">
+              <span class="ckpt-chip-badge">Table 24</span> Drug Pockets (SPINDR)
+            </a>
+            <a class="ckpt-chip" href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table2-geom-drugs-unconditional" target="_blank" rel="noopener noreferrer">
+              <span class="ckpt-chip-badge">Table 2a</span> GEOM-Drugs
+            </a>
+            <a class="ckpt-chip" href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table20-mp20-structure-prediction" target="_blank" rel="noopener noreferrer">
+              <span class="ckpt-chip-badge">Table 20</span> MP20 Crystals
+            </a>
+          </div>
+
+          <div class="callout-grid" style="margin-top: 1.5rem;">
+            <a href="api.html" class="callout-box" style="text-decoration:none;color:inherit;display:block;">
+              <div class="callout-kicker">Developer Documentation</div>
+              <div class="callout-stat">Python API Reference &rarr;</div>
+              <p class="callout-text">Searchable Read-the-Docs reference covering Zatom-2's models, inference engine, training code, configs, and all 25 open checkpoints.</p>
+            </a>
+            <a href="api.html#zatom2-inference" class="callout-box" style="text-decoration:none;color:inherit;display:block;">
+              <div class="callout-kicker">Run from Python</div>
+              <div class="callout-stat">Generation &amp; Physics API &rarr;</div>
+              <p class="callout-text">Copy-paste Python recipes for molecules, crystals, proteins, drug pockets, and single-step energy and force prediction.</p>
+            </a>
+            <a href="api.html#zevals-suite" class="callout-box" style="text-decoration:none;color:inherit;display:block;">
+              <div class="callout-kicker">Automated Evaluation</div>
+              <div class="callout-stat">Zevals Benchmark Suite &rarr;</div>
+              <p class="callout-text">Evaluate your own generated structures with PoseBusters, UMA forces, ESMFold2 refolding, and interface ipSAE2 scoring.</p>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Citation & Acknowledgements -->
+    <section class="section section-band" id="bibtex">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Citation</span>
+          <h2 class="section-title">Cite Zatom-2</h2>
+        </div>
+
+        <div class="container-prose">
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span class="code-panel-title">BibTeX &middot; ICLR 2027</span>
+              <button type="button" class="copy-btn" id="btn-copy-bibtex" data-copy-target="bibtex-code">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre id="bibtex-code"><code>@inproceedings{cretu2027zatom2,
+  title     = {Zatom-2: Multitask Pretraining on Atomistic Data for Generative Modeling across Domains},
+  author    = {Cretu, Miruna and Abrudan, Alex and Panescu, Antonia and Perez, Tynan and Anand, Rishabh and Erichson, N. Benjamin and Mahoney, Michael W. and Blau, Samuel and Jacobson, Joseph and G{\'o}mez-Bombarelli, Rafael and Ying, Rex and Knowles, Tuomas and Li{\`o}, Pietro and Morehead, Alex},
+  booktitle = {The Fifteenth International Conference on Learning Representations},
+  year      = {2027}
 }</code></pre>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Acknowledgements -->
-  <section class="section">
-    <div class="container is-max-desktop">
-      <h3 class="title is-4 has-text-centered mb-3">Acknowledgements</h3>
-      <p class="has-text-grey is-size-6 has-text-centered" style="max-width: 800px; margin: 0 auto;">
-        This research used resources of the National Energy Research Scientific Computing Center, a DOE Office of Science User Facility supported by the Office of Science of the U.S. Department of Energy (DOE) under Contract No. DE-AC02-05CH11231, using the AI4Sci@NERSC award NERSC DDRERCAP0036206 awarded to AM. NBE would also like to acknowledge that this work was supported in part by the U.S. Department of Energy's Genesis Mission and the Office of Science, Office of Advanced Scientific Computing Research's ModCon under Contract No. DE-AC02-05CH11231 at Lawrence Berkeley National Laboratory. Additionally, MC's PhD is funded by the EPSRC Centre of Doctoral Training in Automated Chemical Synthesis Enabled by Digital Molecular Technologies (SynTech CDT).
-      </p>
+    <section class="section">
+      <div class="container">
+        <div class="section-header" style="margin-bottom: 1.25rem;">
+          <h2 class="section-title" style="font-size: 1.45rem;">Acknowledgements</h2>
+        </div>
+        <p class="ack-box">
+          This research used resources of the National Energy Research Scientific Computing Center (NERSC), a DOE Office of Science User Facility supported by the Office of Science of the U.S. Department of Energy (DOE) under Contract No. DE-AC02-05CH11231, using the AI4Sci@NERSC award NERSC DDRERCAP0036206 awarded to AM. NBE would also like to acknowledge that this work was supported in part by the U.S. Department of Energy's Genesis Mission and the Office of Science, Office of Advanced Scientific Computing Research's ModCon under Contract No. DE-AC02-05CH11231 at Lawrence Berkeley National Laboratory. Additionally, MC's PhD is funded by the EPSRC Centre of Doctoral Training in Automated Chemical Synthesis Enabled by Digital Molecular Technologies (SynTech CDT).
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Native Lightbox Dialog -->
+  <dialog class="lightbox" id="image-zoom-modal" closedby="any" aria-label="Enlarged figure preview">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <span class="lightbox-hint">Press Esc or click outside to close</span>
+        <button type="button" class="lightbox-close" id="modal-btn-close" aria-label="Close enlarged view" title="Close (Esc)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="lightbox-media">
+        <img id="zoom-modal-img" alt="Enlarged scientific figure">
+      </div>
+      <div class="lightbox-caption" id="zoom-modal-caption"></div>
     </div>
-  </section>
+  </dialog>
+
+  <div id="copy-status-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Footer -->
-  <footer class="footer">
-    <div class="container has-text-centered">
-      <p>
-        This webpage template is adapted from the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> by <a href="https://horwitz.ai/" target="_blank">Eliahu Horwitz</a>, licensed under <a href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>.
-      </p>
-      <p class="mt-2">
-        <a href="https://github.com/Zatom-AI/nucleus" target="_blank" class="has-text-grey mr-3">
-          <i class="fab fa-github mr-1"></i> GitHub (Zatom-AI/nucleus)
-        </a>
-        <a href="https://huggingface.co/Zatom-AI/Zatom-2" target="_blank" class="has-text-grey">
-          <i class="fas fa-cube mr-1"></i> Hugging Face (Zatom-AI)
-        </a>
-      </p>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Zatom-2</strong> &middot; Published at ICLR 2027 &middot; Interactive 3D rendering powered by <a href="https://molstar.org/" target="_blank" rel="noopener noreferrer">Mol*</a> (MIT).
+      </div>
+      <div class="footer-links">
+        <a href="api.html">Python API</a>
+        <a href="https://arxiv.org/abs/2610.11454" target="_blank" rel="noopener noreferrer">arXiv</a>
+        <a href="https://github.com/Zatom-AI/nucleus" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://huggingface.co/Zatom-AI/Zatom-2" target="_blank" rel="noopener noreferrer">Hugging Face</a>
+        <a href="https://pypi.org/project/zatom-nucleus/" target="_blank" rel="noopener noreferrer">PyPI</a>
+      </div>
     </div>
   </footer>
 
-  <!-- Scripts -->
-  <!-- MathJax for KaTeX/LaTeX math formatting -->
+  <!-- MathJax 3 -->
   <script>
-    MathJax = {
+    window.MathJax = {
       tex: {
         inlineMath: [['$', '$'], ['\\(', '\\)']],
-        macros: {
-          AA: '{\\text{Å}}'
-        }
+        macros: { AA: '{\\text{Å}}' }
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
       }
     };
   </script>
   <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
-  <!-- MolStar Viewer Bundle -->
+  <!-- MolStar Bundle & Project Scripts -->
   <script src="static/js/molstar.js"></script>
-
-  <!-- Project Scripts -->
   <script src="static/js/trajectory_player.js"></script>
   <script src="static/js/index.js"></script>
-
 </body>
 </html>

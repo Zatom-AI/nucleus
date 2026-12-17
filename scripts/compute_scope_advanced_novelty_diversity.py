@@ -454,6 +454,9 @@ def _read_novelty_scores(
                     "max_tmalign_tm_query",
                     "max_tmalign_tm_target",
                     "max_tmalign_tm_min",
+                    "max_tmalign_tm_avg",
+                    "max_tmalign_tm_geo",
+                    "tmalign_tm_target_at_max_query",
                 )
             }
     return scores, rows
@@ -604,13 +607,17 @@ def _exact_novelty(
                         "max_query": math.nan,
                         "max_target": math.nan,
                         "max_min": math.nan,
+                        "max_avg": math.nan,
+                        "max_geo": math.nan,
+                        "target_at_max_query": math.nan,
                     },
                 )
-                current["max_query"] = (
-                    max(current["max_query"], query_tm)
-                    if math.isfinite(current["max_query"])
-                    else query_tm
-                )
+                if not math.isfinite(current["max_query"]) or (
+                    query_tm,
+                    target_tm,
+                ) > (current["max_query"], current["target_at_max_query"]):
+                    current["max_query"] = query_tm
+                    current["target_at_max_query"] = target_tm
                 current["max_target"] = (
                     max(current["max_target"], target_tm)
                     if math.isfinite(current["max_target"])
@@ -621,6 +628,18 @@ def _exact_novelty(
                     max(current["max_min"], score_min)
                     if math.isfinite(current["max_min"])
                     else score_min
+                )
+                score_avg = 0.5 * (query_tm + target_tm)
+                current["max_avg"] = (
+                    max(current["max_avg"], score_avg)
+                    if math.isfinite(current["max_avg"])
+                    else score_avg
+                )
+                score_geo = math.sqrt(max(0.0, query_tm * target_tm))
+                current["max_geo"] = (
+                    max(current["max_geo"], score_geo)
+                    if math.isfinite(current["max_geo"])
+                    else score_geo
                 )
         rows: list[dict[str, Any]] = []
         for query_index, entry_index in enumerate(union_indices):
@@ -633,6 +652,11 @@ def _exact_novelty(
                     "max_tmalign_tm_query": scores.get("max_query", math.nan),
                     "max_tmalign_tm_target": scores.get("max_target", math.nan),
                     "max_tmalign_tm_min": scores.get("max_min", math.nan),
+                    "max_tmalign_tm_avg": scores.get("max_avg", math.nan),
+                    "max_tmalign_tm_geo": scores.get("max_geo", math.nan),
+                    "tmalign_tm_target_at_max_query": scores.get(
+                        "target_at_max_query", math.nan
+                    ),
                     "n_targets": len(targets),
                 }
             )
@@ -647,6 +671,9 @@ def _exact_novelty(
                     "max_tmalign_tm_query",
                     "max_tmalign_tm_target",
                     "max_tmalign_tm_min",
+                    "max_tmalign_tm_avg",
+                    "max_tmalign_tm_geo",
+                    "tmalign_tm_target_at_max_query",
                 )
             }
     metrics: dict[str, Any] = {}
@@ -661,6 +688,16 @@ def _exact_novelty(
             for entry in selected
         ]
         values = [value for value in values if math.isfinite(value)]
+        geo_values = [
+            score_by_sample[entry["sample"]].get("max_tmalign_tm_geo", math.nan)
+            for entry in selected
+        ]
+        geo_values = [value for value in geo_values if math.isfinite(value)]
+        avg_values = [
+            score_by_sample[entry["sample"]].get("max_tmalign_tm_avg", math.nan)
+            for entry in selected
+        ]
+        avg_values = [value for value in avg_values if math.isfinite(value)]
         metrics[mode] = {
             "n_designable": len(selected),
             "n_rescored": len(values),
@@ -670,6 +707,22 @@ def _exact_novelty(
                 sum(value < 0.5 for value in values) / len(values)
             )
             if values
+            else math.nan,
+            "mean_max_tmalign_tm_geo": float(np.mean(geo_values))
+            if geo_values
+            else math.nan,
+            "novel_rate_max_tm_geo_lt_0_5": float(
+                sum(value < 0.5 for value in geo_values) / len(geo_values)
+            )
+            if geo_values
+            else math.nan,
+            "mean_max_tmalign_tm_avg": float(np.mean(avg_values))
+            if avg_values
+            else math.nan,
+            "novel_rate_max_tm_avg_lt_0_5": float(
+                sum(value < 0.5 for value in avg_values) / len(avg_values)
+            )
+            if avg_values
             else math.nan,
             "criterion": "max exact TMalign TM-score normalized by generated backbone (Chain 1) < 0.5",
         }

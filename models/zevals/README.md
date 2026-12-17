@@ -15,6 +15,13 @@ For evaluation alone, install `models/zevals` with the needed domain extra
 environment. The `uma` and `proteins-esmfold2` extras have separate dependency
 stacks and are intentionally not part of the root installation.
 
+<p align="center">
+  <img src="docs/images/zevals_overview.svg" alt="Overview of the Zevals cross-domain evaluation suite covering inputs and loaders, per-modality Hydra pipelines, backends and isolated oracles, and standardized reports" width="100%">
+</p>
+<p align="center">
+  <em><strong>Zevals at a glance.</strong> Generated structures across molecules, materials, proteins, RNA, and protein–ligand complexes flow through Hydra-configured modality pipelines, isolated optional oracles, and standardized JSON/W&amp;B reporting with explicit per-metric status tracking.</em>
+</p>
+
 ## Evaluate structures
 
 ```bash
@@ -68,6 +75,7 @@ zevals setup --tools foldseek --build-db PDB --db-dir /path/to/foldseek-database
 - [LeMat-GenBench](docs/LeMat-GenBench-guide.md): pinned separate environment,
   data revisions, energy-hull protocol, and upstream provenance limitations.
 - [CHGNet pre-relaxation](docs/CHGNet-prerelaxation.md): optional relaxed MP20 path.
+- [ipSAE2 guide](docs/ipSAE2-guide.md): directional interface confidence scoring (`zevals ipsae2`), ESMFold2 PAE export, and protein–ligand interface evaluation.
 - [Protein metric definitions](src/zevals/proteins/METRICS.md).
 
 The protein oracle source revisions are pinned in `pyproject.toml`; ESMFold2-Fast

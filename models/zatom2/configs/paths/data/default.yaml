@@ -23,6 +23,9 @@ omat24_train_fingerprints: ${paths.data.data_dir}/omat24/subsets/train_1M_finger
 qm9_data_dir: ${oc.env:QM9_DATA_DIR,${paths.data.data_dir}/qm9/raw/train_100k}
 mp20_data_dir: ${oc.env:MP20_DATA_DIR,${paths.data.data_dir}/mp_20/raw/train_27138}
 
+# Zatom-2 (Appendix E) SPINDR <=384-token ligand-conditioned protein dataset.
+spindr_data_dir: ${oc.env:SPINDR_DATA_DIR,${paths.data.data_dir}/spindr}
+
 # versioned, training-split-only elemental references and target normalization
 atomistic_property_statistics: ${oc.env:ZATOM2_PROPERTY_STATS_PATH,${paths.data.data_dir}/atomistic_property_statistics.v1.json}
 

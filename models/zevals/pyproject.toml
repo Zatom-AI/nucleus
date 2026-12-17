@@ -30,6 +30,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Opt-in interface confidence; pin the research implementation in [tool.uv.sources].
+ipsae2 = [
+    "ipsae2",
+]
 # Small-molecule metrics (RDKit + FPSim2).
 molecules = [
     "zevals[atomistic]",
@@ -126,6 +130,7 @@ override-dependencies = [
 
 [tool.uv.sources]
 esm = { git = "https://github.com/Biohub/esm.git", rev = "26b0bc2b771e3e419ea74f445a5f35cc094a1509" }
+ipsae2 = { git = "https://github.com/DunbrackLab/IPSAE2.git", rev = "df6e46f2b7a2b49c8751556cb2ee24c336d50db4" }
 transformers = { git = "https://github.com/Biohub/transformers.git", rev = "ef32577f55da19a4989cd7b22e004dc43a4998cb" }
 
 # Build settings ----------------------------------------------------------------------

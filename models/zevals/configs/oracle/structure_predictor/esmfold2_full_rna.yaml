@@ -9,3 +9,14 @@ num_samples: 1
 seed: 42
 device: cuda
 tmp_dir: /tmp/zevals/esmfold2-full-rna
+
+# ipSAE2 TM scales follow the scored molecule in each direction (angstroms).
+# Protein null keeps the length-dependent scale; RNA 2.0 restores the old default.
+ipsae2_d0_by_type:
+  protein: null
+  rna: 1.5
+  dna: 2.0
+  nucleic_acid: 2.0
+  ligand: 2.0
+  ion: 2.0
+ipsae2_protein_min_d0: 1.0

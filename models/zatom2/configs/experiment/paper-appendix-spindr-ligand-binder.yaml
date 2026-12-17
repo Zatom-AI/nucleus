@@ -1,0 +1,93 @@
+# @package _global_
+# Appendix E: Ligand-conditioned protein binder generation on SPINDR (<=384 tokens).
+
+defaults:
+  - _self_
+  - /datasets/train/pdb/spindr_ligand_binder@datasets.train.spindr
+  - /datasets/conditions/ligand_conditioned_protein@datasets.global_transform_args.train_conditions.ligand_conditioned_protein
+
+name: paper-appendix-spindr-ligand-binder
+tags: [paper, appendix-e, finetune, spindr, ligand-conditioned-protein]
+
+ckpt_path: null
+
+dataloader:
+  train:
+    dataloader_params:
+      batch_size: 128
+      num_workers: 4
+      prefetch_factor: 1
+      coalesce_worker_tensors: true
+      worker_chunk_size: 8
+
+model:
+  ema:
+    decay: 0.999
+  optimizer:
+    lr: 1.0e-4
+  lr_scheduler: null
+
+datasets:
+  train:
+    omol25: null
+    omat24: null
+    spindr:
+      probability: 1.0
+  val: null
+  diffusion_batch_size_train: 2
+  diffusion_batch_size_inference: 1
+  crop_size: 384
+  max_atoms_in_crop: 5376
+  max_num_tokens: 1376
+  randomly_augment: True
+  randomly_translate_fractional_coordinates: False
+  global_transform_args:
+    center_option: motif
+    sigma_perturb: 2.0
+    sigma_perturb_com: 1.0
+    mean_force_norm_conditioning_probability: 0.0
+    generate_conformers: True
+    generate_conformers_for_non_protein_only: True
+    provide_reference_conformer_when_unmasked: True
+    train_conditions:
+      unconditional:
+        frequency: 0.0
+      sequence_design:
+        frequency: 0.0
+      structure_prediction:
+        frequency: 0.0
+      island:
+        frequency: 0.0
+      ligand_conditioned_protein:
+        frequency: 1.0
+    meta_conditioning_probabilities:
+      calculate_hbonds: 0.0
+      hbond_subsample: 0.0
+      calculate_rasa: 0.0
+      keep_protein_motif_rasa: 0.0
+      unindex_leak_global_index: 0.0
+      unindex_insert_random_break: 0.0
+      unindex_remove_random_break: 0.0
+      add_1d_ss_features: 0.0
+      featurize_plddt: 0.0
+      add_global_is_non_loopy_feature: 0.99
+      add_ppi_hotspots: 0.0
+      full_binder_crop: 0.0
+
+trainer:
+  metrics: null
+  grad_accum_steps: 1
+  n_examples_per_epoch: 3200000
+  max_epochs: 1
+  limit_train_batches: 50000
+  prevalidate: False
+  validate_every_n_epochs: 999
+  checkpoint_every_n_epochs: 1
+  checkpoint_every_n_steps: 5000
+  loss:
+    sequence_loss:
+      max_t: 1.0
+
+callbacks:
+  log_dataset_sampling_ratios_callback:
+    _target_: nucleus.callbacks.train_logging.LogDatasetSamplingRatiosCallback

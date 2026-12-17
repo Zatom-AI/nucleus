@@ -1,8 +1,14 @@
-# Protein generation and transfer evaluation
+# Protein Generation and Binder Evaluation
 
-Prepare the frozen SCOPe lists and original structures as described in
-[data.md](data.md). Run generation in the Nucleus environment; run ESMFold2
-refolding in a separate Python 3.12 environment installed with:
+This guide walks through evaluating Zatom-2's biological transfer models from Tables 3, 11–12, and 24 of the ICLR 2027 paper: generating protein folds on **SCOPe-2k**, testing whether an independent folding model recovers those 3D shapes, measuring fold novelty and diversity, and scoring small-molecule drug-binding pockets on **SPINDR**.
+
+Before starting, prepare the frozen SCOPe domain lists and experimental structures as described in the [data preparation guide](data.md).
+
+---
+
+## Setting Up the Isolated Refolding Environment
+
+Generate protein structures inside your main Nucleus environment, then run sequence design and ESMFold2 refolding inside a dedicated Python 3.12 environment so oracle dependencies never collide with training packages:
 
 ```bash
 uv venv --python 3.12 .venv-protein-eval
@@ -12,18 +18,19 @@ uv pip install --python .venv-protein-eval/bin/python \
 .venv-protein-eval/bin/zevals setup --checkpoints soluble_mpnn
 ```
 
-Download ESMFold2-Fast, its ESMC stem, and CCD assets through the pinned oracle
-before an offline cluster run. See the Zevals predictor config. Model access
-must be available to the account running evaluation. AtomWorks uses Biotite’s
-built-in CCD by default. The paper’s seeded generation driver additionally
-requires a readable local mirror through `CCD_MIRROR_PATH`; prepare it using the
-[AtomWorks setup guide](https://github.com/amorehead/atomworks).
+Before submitting jobs to offline compute nodes, pre-download `ESMFold2-Fast`, its ESMC stem, and Chemical Component Dictionary (CCD) assets through the pinned Zevals oracle configuration, ensuring your account has access to the gated model weights. Note that while AtomWorks normally falls back to Biotite's built-in CCD, our seeded protein-generation script explicitly requires a readable local CCD mirror pointed to by `CCD_MIRROR_PATH` (set this up using the [AtomWorks setup guide](https://github.com/amorehead/atomworks)).
 
-## Frozen cohorts
+---
 
-Use `nucleus install zatom2-table3-scope-from-joint-properties-force-conditioned`
-(or another Table 3 identifier). The following creates the 1,027-backbone
-in-range cohort, 13 examples at each length 50–128:
+## Generating the Frozen Protein Cohorts
+
+First install the checkpoint you want to evaluate—for example, our Table 3 Base model transferred from chemistry and physics pretraining:
+
+```bash
+nucleus install zatom2-table3-scope-from-joint-properties-force-conditioned
+```
+
+The commands below construct the exact **1,027-backbone in-range cohort** (13 generated backbones at every integer length from 50 to 128 amino acids), run deterministic seeded generation, and extract clean protein backbone PDBs:
 
 ```bash
 mkdir -p logs/protein-paper
@@ -42,16 +49,17 @@ python scripts/extract_protein_backbones.py \
   --output-dir logs/protein-paper/backbones
 ```
 
-Repeat with seeds **43 and 44** in new output roots, using the same checkpoint
-and length cohort. Per-sample RNG derivation is stable across sharding and
-resumption; completion records bind the request, RNG seed, and CIF hash.
-For the extrapolation cohort use `--lengths "$(seq -s, 129 256)" --samples-per-length 8
---allow-ood-fixed-lengths`, yielding **1,024** backbones. The manuscript caption's
-wording is less precise than the archived evaluator on this count; do not
-silently change the denominator. Optional stress cohorts are lengths 384 and
-512 with 64 samples each.
+Repeat generation with seeds **`43`** and **`44`** into fresh output directories using the exact same checkpoint and length manifest. Per-sample random streams are derived deterministically from each sample ID, so results remain identical regardless of GPU sharding or job resumption, and completion records bind every request to its seed and output CIF hash.
 
-## Refolding and scoring
+To build the **length-extrapolation cohort** (lengths longer than any protein seen during SCOPe-2k training), pass `--lengths "$(seq -s, 129 256)" --samples-per-length 8 --allow-ood-fixed-lengths`. This yields exactly **1,024** backbones—keep all 1,024 in your scoring counts (the manuscript caption phrases this more loosely than the archived evaluator, so do not silently adjust the count). Optional long-length stress cohorts test lengths `384` and `512` with `64` samples each.
+
+---
+
+## Refolding, Designability, Novelty, and Diversity
+
+### Self-consistency refolding
+
+For every generated backbone, SolubleMPNN designs eight candidate amino-acid sequences (temperature `0.1`, backbone noise `0.02`), and `ESMFold2-Fast` independently predicts the 3D structure of each sequence (three trunk loops, 50 sampling steps, one prediction per sequence, seed `0`):
 
 ```bash
 .venv-protein-eval/bin/python scripts/run_scope_self_consistency_shard.py \
@@ -72,22 +80,37 @@ python scripts/collect_zevals_self_consistency.py \
   --sc-rmsd-threshold 1.5 --sc-atom CA
 ```
 
-Set the MPNN seed to the generation replicate seed. Retain every backbone and
-all eight refolds in denominator audits. Designability means the minimum
-C-alpha scRMSD is strictly below 1.5 Å. No pLDDT filter is applied.
+Match `--mpnn-seed` to the generation replicate seed (`42`, `43`, or `44`), and keep every generated backbone and all eight refolds in your accounting. A backbone counts as **designable** if the lowest alpha-carbon coordinate error (scRMSD) among its eight refolds is **strictly below 1.5 Å**, with no per-residue confidence (pLDDT) filter applied.
 
-Prepare canonical novelty targets with
-`prepare_scope2k_canonical_tmalign_targets.py --input-dir
- data/scope/rungs/seed0/pdb_2000 --output-dir artifacts/scope-targets`.
-`compute_scope_advanced_novelty_diversity.py` consumes the self-consistency
-summary, computes query-normalized exact TM-align novelty against those
-training targets, and computes designable structural/joint clusters. Its
-`--help` exposes parallel workers and merge stages. Novelty uses maximum TM
-<0.5; distinct clusters use TM≥0.5. Joint sequence/structure clusters additionally
-require 10% identity and 70% bidirectional coverage.
+### Structural novelty and fold diversity
 
-Checkpoint selection uses a 96-backbone sweep before freezing the four selected
-Zatom-2 steps. Do not select a different checkpoint for each final inference
-replicate. Report the mean and sample standard deviation across seeds, and retain
-per-seed results and failures. The RFdiffusion3 comparison checkpoint used by
-the manuscript is outside the released Zatom-2 registry; see release status.
+First prepare canonical TM-align reference structures from the 2,000 SCOPe training domains:
+
+```bash
+python scripts/prepare_scope2k_canonical_tmalign_targets.py \
+  --input-dir data/scope/rungs/seed0/pdb_2000 \
+  --output-dir artifacts/scope-targets
+```
+
+Then run `compute_scope_advanced_novelty_diversity.py` on your `self_consistency.json` summary (use `--help` for parallel worker and merge options). It computes exact structural similarity against all training domains—reporting query-normalized $\mathrm{TM}_q$ alongside the length-corrected symmetric metrics $\mathrm{TM}_{\mathrm{geo}} = \sqrt{\mathrm{TM}_q\mathrm{TM}_t}$ and $\mathrm{TM}_{\mathrm{avg}} = \frac{1}{2}(\mathrm{TM}_q + \mathrm{TM}_t)$ featured in ICLR 2027 Tables 3 and 11–12—and clusters designable backbones into distinct folds:
+
+- **Novel fold:** maximum TM-score against every training domain is strictly below `0.5`.
+- **Distinct structural cluster:** folds are grouped together when their pairwise TM-score is at least `0.5`.
+- **Joint sequence–structure cluster:** additionally requires at least 10% sequence identity and 70% bidirectional alignment coverage.
+
+> [!IMPORTANT]
+> **Freeze one checkpoint before final evaluation.** In the paper, every model's training step is chosen upfront using a 96-backbone validation sweep—never select a different checkpoint step for each of the three final inference seeds. Always report the mean and sample standard deviation across seeds `42`, `43`, and `44`, and retain per-seed tables and any failed samples. (The external RFdiffusion3 baseline checkpoint used for comparison in the paper is outside the released Zatom-2 registry; see [release status](release_status.md).)
+
+---
+
+## SPINDR Drug-Binding Pocket Evaluation (Table 24)
+
+To evaluate ligand-conditioned protein binders around held-out small-molecule drugs, create a dedicated Python 3.12 environment bundling `zevals[proteins-esmfold2,ipsae2]` and PoseBusters:
+
+```bash
+bash scripts/setup_spindr_eval_venv.sh
+```
+
+Run the full evaluation pipeline—combining LigandMPNN sequence redesign, ligand-bound (`holo`) ESMFold2-Fast co-folding, directional `ipSAE2` interface confidence, PoseBusters protein–ligand clash checks, and UMA-S-1p2 pocket intermolecular force scoring—with `scripts/evaluate_spindr_ligand_binder.py`. To additionally test Zatom-2's directly generated amino-acid sequences without post-hoc redesign, use `scripts/evaluate_spindr_ligand_binder_direct.py`.
+
+For full ligand-pose alignment definitions, cached table aggregation, and cohort verification commands, consult the [SPINDR metrics companion guide](../scripts/spindr_metrics/README.md) and the [Zevals ipSAE2 guide](../models/zevals/docs/ipSAE2-guide.md).

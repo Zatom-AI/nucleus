@@ -1,0 +1,41 @@
+# @package _global_
+# Rebuttal (Reviewer 9Hmr W4/Q4): 10-epoch continuation of Zatom-2 (V)
+# restoring material fractional/lattice loss weights from 0.25/0.05/0.05 to 10/1/1.
+
+defaults:
+  - paper-table3-joint-properties-force-conditioned
+  - _self_
+
+name: paper-rebuttal-zatom2-v-cont10-mat-weights-10-1-1
+tags:
+  - paper
+  - rebuttal
+  - table-9
+  - continuation
+  - omol25
+  - omat24
+  - joint-properties
+  - force-conditioned
+  - mat-weights-10-1-1
+
+datasets:
+  # Halve the per-rank token budget relative to 64-GPU grad_accum_steps=1 pretraining
+  # so 16-GPU grad_accum_steps=8 continuations retain >35 GiB HBM headroom for cuDNN
+  # SDPA workspaces while preserving the exact 458,752-token global optimizer batch.
+  max_num_tokens: 3584
+
+trainer:
+  # Zatom-2 (V) epoch-0079.ckpt completed 80 epochs (0..79) and resumes at epoch 80;
+  # max_epochs=90 runs 10 additional full 4,996,604-draw epochs (epochs 80..89).
+  max_epochs: 90
+  checkpoint_every_n_epochs: 1
+  checkpoint_every_n_steps: 250
+  log_shared_backbone_gradient_cosines: false
+  loss:
+    material_geometry_loss:
+      fractional_coord_weight: 10.0
+      lattice_lengths_weight: 1.0
+      lattice_angles_weight: 1.0
+    atomistic_property_loss:
+      warmup_steps: 0
+      latent_equivariance_weight: 0.1

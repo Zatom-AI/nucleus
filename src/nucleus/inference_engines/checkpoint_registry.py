@@ -7,7 +7,7 @@ from typing import Iterable, List
 
 import dotenv
 
-PAPER_CHECKPOINT_REVISION = "74b6811f6356d701b6fa5ad627d529a2ef51540d"
+PAPER_CHECKPOINT_REVISION = "d60e4f8607dee2f885f29889345e6428cd800ed9"
 
 DEFAULT_CHECKPOINT_DIR = Path.home() / ".nucleus" / "checkpoints"
 
@@ -116,34 +116,6 @@ REGISTERED_CHECKPOINTS = {
         ),
         sha256="a47edf3608c30bcb4c9273b7a71bc81b0ef7a282d6c0aa4a741463176c8590c8",
     ),
-    "zatom2-table1-joint-no-force-ablation": RegisteredCheckpoint(
-        filename="zatom2-table1-joint-no-force-ablation.ckpt",
-        description=(
-            "Paper Table 1: Zatom-2 base, OMol25 + OMat24 generation + structure "
-            "without force conditioning, step 103,500"
-        ),
-        repo_id="Zatom-AI/Zatom-2",
-        revision=PAPER_CHECKPOINT_REVISION,
-        repo_filename=(
-            "paper-ready-checkpoints/paper-table1-omol25-omat24-joint-without-force-"
-            "conditioning/step-00103500.ckpt"
-        ),
-        sha256="7f9ec158b6427398d28d12a21afa9dd3a280eaf50dc2a89e3b3003b105354572",
-    ),
-    "zatom2-table1-joint-no-force-ablation-raw-epoch80": RegisteredCheckpoint(
-        filename="zatom2-table1-joint-no-force-ablation-raw-epoch80.ckpt",
-        description=(
-            "Paper Table 1: Zatom-2 base, OMol25 + OMat24 generation + structure "
-            "without force conditioning, raw epoch 80"
-        ),
-        repo_id="Zatom-AI/Zatom-2",
-        revision=PAPER_CHECKPOINT_REVISION,
-        repo_filename=(
-            "paper-ready-checkpoints/paper-table1-omol25-omat24-joint-without-force-"
-            "conditioning/epoch-0080.ckpt"
-        ),
-        sha256="a66516768170525dafe08ab5cb119b2d082a6b12c1ca66f9544817e2eee3a17b",
-    ),
     "zatom2-table1-joint-properties-ablation": RegisteredCheckpoint(
         filename=(
             "zatom2-table1-ablation-omol25-omat24-joint-properties-force-conditioned-"
@@ -160,20 +132,6 @@ REGISTERED_CHECKPOINTS = {
             "conditioned/step-00097500.ckpt"
         ),
         sha256="7e265ebdc8190af066f2165ea2d28a8aea92525438ddcd61a7b313d9a7056963",
-    ),
-    "zatom2-table1-joint-properties-ablation-raw-epoch79": RegisteredCheckpoint(
-        filename="zatom2-table1-joint-properties-ablation-raw-epoch79.ckpt",
-        description=(
-            "Paper Table 1: Zatom-2 base, OMol25 + OMat24 joint-properties force-"
-            "conditioned, raw epoch 79"
-        ),
-        repo_id="Zatom-AI/Zatom-2",
-        revision=PAPER_CHECKPOINT_REVISION,
-        repo_filename=(
-            "paper-ready-checkpoints/paper-table1-omol25-omat24-joint-properties-force-"
-            "conditioned/epoch-0079.ckpt"
-        ),
-        sha256="955590d303208c24ce18e37d14f8feaf9c1c5c272d7c7ad336ab209b9e100751",
     ),
     "zatom2-table1-unconditional-ablation": RegisteredCheckpoint(
         filename=(
@@ -225,6 +183,20 @@ REGISTERED_CHECKPOINTS = {
             "properties-force-conditioned/step-00096750.ckpt"
         ),
         sha256="ebaa4afa55b7ab4d51df819ad45a95182cf03435a05460a37d1e64242c79b386",
+    ),
+    "zatom2-table2-geom-drugs-unconditional": RegisteredCheckpoint(
+        filename="zatom2-table2-geom-drugs-unconditional-step00057900.ckpt",
+        description=(
+            "Paper Table 2 benchmark: Zatom-2 GEOM-Drugs unconditional "
+            "generation, global step 57,900"
+        ),
+        repo_id="Zatom-AI/Zatom-2",
+        revision=PAPER_CHECKPOINT_REVISION,
+        repo_filename=(
+            "paper-ready-checkpoints/paper-table2-geom-drugs-unconditional/"
+            "step-00057900.ckpt"
+        ),
+        sha256="bc604d83459812fc4994c3dcd96d6f474d58f9da492ad0a74bf6cbc5ad553fa8",
     ),
     "zatom2-table2-qm9-mp20-unconditional-no-force-ablation": RegisteredCheckpoint(
         filename=(
@@ -305,6 +277,23 @@ REGISTERED_CHECKPOINTS = {
         ),
         sha256="a166d5a5917921c353164c8c69e3baf77f5af6a0b8b48b63e4750e100abb387d",
     ),
+    "zatom2-table9-joint-properties-mat10-1-1": RegisteredCheckpoint(
+        filename=(
+            "zatom2-table9-omol25-omat24-joint-properties-force-conditioned-"
+            "mat10-1-1-epoch90.ckpt"
+        ),
+        description=(
+            "Paper Table 9 continuation: Zatom-2 model V with restored 10/1/1 "
+            "periodic geometry weights, 80 + 10 epochs (raw epoch 89, step 108,416)"
+        ),
+        repo_id="Zatom-AI/Zatom-2",
+        revision=PAPER_CHECKPOINT_REVISION,
+        repo_filename=(
+            "paper-ready-checkpoints/paper-table9-omol25-omat24-joint-properties-"
+            "force-conditioned-mat10-1-1/epoch-0089.ckpt"
+        ),
+        sha256="faa92cb80c23516211fe5904d47c4b1c80cc316a92ea677644d7123f78b137df",
+    ),
     "zatom2-table10-properties-finetune-from-joint": RegisteredCheckpoint(
         filename=(
             "zatom2-table10-finetune-properties-from-joint-force-conditioned-"
@@ -322,23 +311,6 @@ REGISTERED_CHECKPOINTS = {
         ),
         sha256="5c12d4f631a4017ea5dacc3fe9704a34ef26c37ad46ebfa3b3a6c50f50e10bbf",
     ),
-    "zatom2-table10-properties-finetune-from-joint-properties": RegisteredCheckpoint(
-        filename=(
-            "zatom2-table10-finetune-properties-from-joint-properties-force-"
-            "conditioned-epoch120.ckpt"
-        ),
-        description=(
-            "Paper Table 10 fine-tune: Zatom-2 properties from joint-properties force-"
-            "conditioned pretraining, 80 + 40 epochs"
-        ),
-        repo_id="Zatom-AI/Zatom-2",
-        revision=PAPER_CHECKPOINT_REVISION,
-        repo_filename=(
-            "paper-ready-checkpoints/paper-table10-finetune-properties-from-joint-"
-            "properties-force-conditioned/epoch-0119.ckpt"
-        ),
-        sha256="f2b79ed6673b54dbedc55ab7f93db6fb353c4060e9d5d800e5fdf212e50b2752",
-    ),
     "zatom2-table10-properties-finetune-from-joint-properties-epoch240": (
         RegisteredCheckpoint(
             filename=(
@@ -351,7 +323,7 @@ REGISTERED_CHECKPOINTS = {
                 "epoch 236)"
             ),
             repo_id="Zatom-AI/Zatom-2",
-        revision=PAPER_CHECKPOINT_REVISION,
+            revision=PAPER_CHECKPOINT_REVISION,
             repo_filename=(
                 "paper-ready-checkpoints/paper-table10-finetune-properties-from-joint-"
                 "properties-force-conditioned/epoch-0236.ckpt"
@@ -359,22 +331,143 @@ REGISTERED_CHECKPOINTS = {
             sha256="f6bf4fb1ef5e1d88c2dc90de43216163db068a48b8304406ed2bf0b15edcac44",
         )
     ),
-    "zatom2-figure3-500k-joint-properties-ablation": RegisteredCheckpoint(
-        filename=(
-            "zatom2-figure3-ablation-omol25-500k-omat24-500k-joint-properties-force-"
-            "conditioned-epoch20.ckpt"
-        ),
+    "zatom2-table11-scope-from-joint-properties-force-conditioned-mat10-1-1": (
+        RegisteredCheckpoint(
+            filename=(
+                "zatom2-table11-scope-from-joint-properties-force-conditioned-"
+                "mat10-1-1-step00155000.ckpt"
+            ),
+            description=(
+                "Paper Table 11 final: Zatom-2 SCOPe-2k from 10/1/1-restored model V, "
+                "global step 155,000"
+            ),
+            repo_id="Zatom-AI/Zatom-2",
+            revision=PAPER_CHECKPOINT_REVISION,
+            repo_filename=(
+                "paper-ready-checkpoints/paper-table11-scope-from-joint-properties-"
+                "force-conditioned-mat10-1-1/step-00155000.ckpt"
+            ),
+            sha256="d758041f176b3d9a0c860fa226e0fed5fb1cbbfd0aa79543bda23cd6be9511d5",
+        )
+    ),
+    "zatom2-table11-scope-zatom2-s-no-pretraining": RegisteredCheckpoint(
+        filename="zatom2-table11-scope-zatom2-s-no-pretraining-step00035000.ckpt",
         description=(
-            "Paper Figure 3 ablation: Zatom-2, OMol25 500k + OMat24 500k joint-"
-            "properties force-conditioned, 20 epochs"
+            "Paper Table 11 final: Zatom-2-S (70M) SCOPe-2k, scratch training, "
+            "global step 35,000"
         ),
         repo_id="Zatom-AI/Zatom-2",
         revision=PAPER_CHECKPOINT_REVISION,
         repo_filename=(
-            "paper-ready-checkpoints/paper-figure3-zatom2-omol25-500k-omat24-500k-"
-            "joint-properties-force-conditioned/epoch-0019.ckpt"
+            "paper-ready-checkpoints/paper-table11-scope-zatom2-s-no-pretraining/"
+            "step-00035000.ckpt"
         ),
-        sha256="e78da9d1a90d67e893740cc9af8609cda16e88aa3e635da8bbe0b2a9fbd3a4de",
+        sha256="2d4deb8e9410300bdc2abee60f161037b65039b6e3fec4260a89249e075cae9d",
+    ),
+    "zatom2-table11-scope-zatom2-s-from-omol25-unconditional-without-force-conditioning": (
+        RegisteredCheckpoint(
+            filename=(
+                "zatom2-table11-scope-zatom2-s-from-omol25-unconditional-without-"
+                "force-conditioning-step00145000.ckpt"
+            ),
+            description=(
+                "Paper Table 11 final: Zatom-2-S (70M) SCOPe-2k from model I (OMol25 "
+                "generation without force conditioning), global step 145,000"
+            ),
+            repo_id="Zatom-AI/Zatom-2",
+            revision=PAPER_CHECKPOINT_REVISION,
+            repo_filename=(
+                "paper-ready-checkpoints/paper-table11-scope-zatom2-s-from-omol25-"
+                "unconditional-without-force-conditioning/step-00145000.ckpt"
+            ),
+            sha256="dff615701da6ff371e4ede9c29fd36630c454933f67aa0d49815149aca9b029e",
+        )
+    ),
+    "zatom2-table11-scope-zatom2-s-from-omol25-unconditional-force-conditioned": (
+        RegisteredCheckpoint(
+            filename=(
+                "zatom2-table11-scope-zatom2-s-from-omol25-unconditional-force-"
+                "conditioned-step00135000.ckpt"
+            ),
+            description=(
+                "Paper Table 11 final: Zatom-2-S (70M) SCOPe-2k from model II (OMol25 "
+                "generation with force conditioning), global step 135,000"
+            ),
+            repo_id="Zatom-AI/Zatom-2",
+            revision=PAPER_CHECKPOINT_REVISION,
+            repo_filename=(
+                "paper-ready-checkpoints/paper-table11-scope-zatom2-s-from-omol25-"
+                "unconditional-force-conditioned/step-00135000.ckpt"
+            ),
+            sha256="8cf035df5cb2cd12c5c4d3842afecc4bb5d80a9ae01e2010bb98acf1109debab",
+        )
+    ),
+    "zatom2-table11-scope-zatom2-s-from-omol25-joint-force-conditioned": (
+        RegisteredCheckpoint(
+            filename=(
+                "zatom2-table11-scope-zatom2-s-from-omol25-joint-force-conditioned-"
+                "step00140000.ckpt"
+            ),
+            description=(
+                "Paper Table 11 final: Zatom-2-S (70M) SCOPe-2k from model III "
+                "(OMol25 joint generation + structure with force conditioning), "
+                "global step 140,000"
+            ),
+            repo_id="Zatom-AI/Zatom-2",
+            revision=PAPER_CHECKPOINT_REVISION,
+            repo_filename=(
+                "paper-ready-checkpoints/paper-table11-scope-zatom2-s-from-omol25-"
+                "joint-force-conditioned/step-00140000.ckpt"
+            ),
+            sha256="b5c69e9d2d77cd1243b6e33d71b9990a4556aa8964b2608ce10c0c30a42fb658",
+        )
+    ),
+    "zatom2-table20-mp20-structure-prediction": RegisteredCheckpoint(
+        filename="zatom2-table20-mp20-structure-prediction-step00021600.ckpt",
+        description=(
+            "Paper Table 20 benchmark: Zatom-2 MP20 crystal structure "
+            "prediction, global step 21,600"
+        ),
+        repo_id="Zatom-AI/Zatom-2",
+        revision=PAPER_CHECKPOINT_REVISION,
+        repo_filename=(
+            "paper-ready-checkpoints/paper-table20-mp20-structure-prediction/"
+            "step-00021600.ckpt"
+        ),
+        sha256="588422fbcbe9e2a800357282e19265c7e776be794b268e8d9fe02cb87c186c37",
+    ),
+    "zatom2-table24-spindr-no-pretraining": RegisteredCheckpoint(
+        filename="zatom2-table24-spindr-no-pretraining-step00035000.ckpt",
+        description=(
+            "Paper Table 24 final: Zatom-2 SPINDR ligand-conditioned binder design, "
+            "scratch training, global step 35,000"
+        ),
+        repo_id="Zatom-AI/Zatom-2",
+        revision=PAPER_CHECKPOINT_REVISION,
+        repo_filename=(
+            "paper-ready-checkpoints/paper-table24-spindr-no-pretraining/"
+            "step-00035000.ckpt"
+        ),
+        sha256="79cbcafd229985b56062a4e396be7ece248e3353ee9cf2824a9b143564053af3",
+    ),
+    "zatom2-table24-spindr-from-joint-properties-force-conditioned": (
+        RegisteredCheckpoint(
+            filename=(
+                "zatom2-table24-spindr-from-joint-properties-force-conditioned-"
+                "step00145000.ckpt"
+            ),
+            description=(
+                "Paper Table 24 final: Zatom-2 SPINDR ligand-conditioned binder "
+                "design from model V, 47,400 finetuning steps, global step 145,000"
+            ),
+            repo_id="Zatom-AI/Zatom-2",
+            revision=PAPER_CHECKPOINT_REVISION,
+            repo_filename=(
+                "paper-ready-checkpoints/paper-table24-spindr-from-joint-properties-"
+                "force-conditioned/step-00145000.ckpt"
+            ),
+            sha256="48777bf3863914619e28b6dfc0ca3c85e642a4e1b23a491d917fbab0c20119ae",
+        )
     ),
     "zatom2-figure3-500k-joint-properties-ablation-epoch16": RegisteredCheckpoint(
         filename="zatom2-figure3-500k-joint-properties-ablation-epoch16.ckpt",
@@ -390,68 +483,6 @@ REGISTERED_CHECKPOINTS = {
         ),
         sha256="b2aa388028d607847a580f4f89a06b10a9d386dd5109f09c0d13f0c6cee14ff3",
     ),
-    "zatom2-figure3-500k-joint-properties-ablation-epoch40": RegisteredCheckpoint(
-        filename=(
-            "zatom2-figure3-ablation-omol25-500k-omat24-500k-joint-properties-force-"
-            "conditioned-epoch40.ckpt"
-        ),
-        description=(
-            "Paper Figure 3 ablation: Zatom-2, OMol25 500k + OMat24 500k joint-"
-            "properties force-conditioned, 40 epochs"
-        ),
-        repo_id="Zatom-AI/Zatom-2",
-        revision=PAPER_CHECKPOINT_REVISION,
-        repo_filename=(
-            "paper-ready-checkpoints/paper-figure3-zatom2-omol25-500k-omat24-500k-"
-            "joint-properties-force-conditioned/epoch-0039.ckpt"
-        ),
-        sha256="6653853c6c8e8d33c69837bfde8e7e60dd16c412c07e1cf5540c8d6815d2f0ed",
-    ),
-    "zatom2-figure3-500k-joint-properties-ablation-epoch8": RegisteredCheckpoint(
-        filename="zatom2-figure3-500k-joint-properties-ablation-epoch8.ckpt",
-        description=(
-            "Paper Figure 3 ablation: Zatom-2 base, OMol25 500k + OMat24 500k joint-"
-            "properties force-conditioned, 8 epochs (raw epoch 7)"
-        ),
-        repo_id="Zatom-AI/Zatom-2",
-        revision=PAPER_CHECKPOINT_REVISION,
-        repo_filename=(
-            "paper-ready-checkpoints/paper-figure3-zatom2-omol25-500k-omat24-500k-"
-            "joint-properties-force-conditioned/epoch-0007.ckpt"
-        ),
-        sha256="c0bc631a7e4a54d7a0be658f078bd366c12610115556ec82afbe776171e98ef7",
-    ),
-    "zatom2-figure3-500k-joint-properties-ablation-step3000": RegisteredCheckpoint(
-        filename="zatom2-figure3-500k-joint-properties-ablation-step3000.ckpt",
-        description=(
-            "Paper Figure 3 ablation: Zatom-2 base, OMol25 500k + OMat24 500k joint-"
-            "properties force-conditioned, step 3,000"
-        ),
-        repo_id="Zatom-AI/Zatom-2",
-        revision=PAPER_CHECKPOINT_REVISION,
-        repo_filename=(
-            "paper-ready-checkpoints/paper-figure3-zatom2-omol25-500k-omat24-500k-"
-            "joint-properties-force-conditioned/step-00003000.ckpt"
-        ),
-        sha256="9ea35ce2b69bf5ebcbb179b5ccf8a6a28412a87db5784758498ab35daddc80e9",
-    ),
-    "zatom2-figure3-zatom2-l-500k-joint-properties-ablation": RegisteredCheckpoint(
-        filename=(
-            "zatom2-figure3-ablation-zatom2-l-omol25-500k-omat24-500k-joint-properties-"
-            "force-conditioned-epoch20.ckpt"
-        ),
-        description=(
-            "Paper Figure 3 ablation: Zatom-2-L, OMol25 500k + OMat24 500k joint-"
-            "properties force-conditioned, 20 epochs"
-        ),
-        repo_id="Zatom-AI/Zatom-2",
-        revision=PAPER_CHECKPOINT_REVISION,
-        repo_filename=(
-            "paper-ready-checkpoints/paper-figure3-zatom2-l-omol25-500k-omat24-500k-"
-            "joint-properties-force-conditioned/epoch-0019.ckpt"
-        ),
-        sha256="7375b21f3765904ef0938859b00c2ca960ed4f8a9de4ddc451d5ed073dbab282",
-    ),
     "zatom2-figure3-zatom2-l-500k-joint-properties-ablation-epoch16": (
         RegisteredCheckpoint(
             filename=(
@@ -462,67 +493,12 @@ REGISTERED_CHECKPOINTS = {
                 "properties force-conditioned, 16 epochs (raw epoch 15)"
             ),
             repo_id="Zatom-AI/Zatom-2",
-        revision=PAPER_CHECKPOINT_REVISION,
+            revision=PAPER_CHECKPOINT_REVISION,
             repo_filename=(
                 "paper-ready-checkpoints/paper-figure3-zatom2-l-omol25-500k-omat24-"
                 "500k-joint-properties-force-conditioned/epoch-0015.ckpt"
             ),
             sha256="96c0ae142abe1bc7812d4e1597ec515a7871723b350bc0d4cd4b8193f257ac2f",
-        )
-    ),
-    "zatom2-figure3-zatom2-l-500k-joint-properties-ablation-epoch40": (
-        RegisteredCheckpoint(
-            filename=(
-                "zatom2-figure3-ablation-zatom2-l-omol25-500k-omat24-500k-joint-"
-                "properties-force-conditioned-epoch40.ckpt"
-            ),
-            description=(
-                "Paper Figure 3 ablation: Zatom-2-L, OMol25 500k + OMat24 500k joint-"
-                "properties force-conditioned, 40 epochs"
-            ),
-            repo_id="Zatom-AI/Zatom-2",
-        revision=PAPER_CHECKPOINT_REVISION,
-            repo_filename=(
-                "paper-ready-checkpoints/paper-figure3-zatom2-l-omol25-500k-omat24-"
-                "500k-joint-properties-force-conditioned/epoch-0039.ckpt"
-            ),
-            sha256="244389d755dce61bdcd268c0fbb35be99412ac56c885721ecfd628567025f576",
-        )
-    ),
-    "zatom2-figure3-zatom2-l-500k-joint-properties-ablation-epoch8": (
-        RegisteredCheckpoint(
-            filename=(
-                "zatom2-figure3-zatom2-l-500k-joint-properties-ablation-epoch8.ckpt"
-            ),
-            description=(
-                "Paper Figure 3 ablation: Zatom-2-L, OMol25 500k + OMat24 500k joint-"
-                "properties force-conditioned, 8 epochs (raw epoch 7)"
-            ),
-            repo_id="Zatom-AI/Zatom-2",
-        revision=PAPER_CHECKPOINT_REVISION,
-            repo_filename=(
-                "paper-ready-checkpoints/paper-figure3-zatom2-l-omol25-500k-omat24-"
-                "500k-joint-properties-force-conditioned/epoch-0007.ckpt"
-            ),
-            sha256="6324be77023fa2df4f64c62405ed94122ec90c318ae077305051686583bc2e84",
-        )
-    ),
-    "zatom2-figure3-zatom2-l-500k-joint-properties-ablation-step3000": (
-        RegisteredCheckpoint(
-            filename=(
-                "zatom2-figure3-zatom2-l-500k-joint-properties-ablation-step3000.ckpt"
-            ),
-            description=(
-                "Paper Figure 3 ablation: Zatom-2-L, OMol25 500k + OMat24 500k joint-"
-                "properties force-conditioned, step 3,000"
-            ),
-            repo_id="Zatom-AI/Zatom-2",
-        revision=PAPER_CHECKPOINT_REVISION,
-            repo_filename=(
-                "paper-ready-checkpoints/paper-figure3-zatom2-l-omol25-500k-omat24-"
-                "500k-joint-properties-force-conditioned/step-00003000.ckpt"
-            ),
-            sha256="63589ad85bec996b6bf75f2a61f1b5db39f999016c89b95f86409b2109c113ec",
         )
     ),
 }

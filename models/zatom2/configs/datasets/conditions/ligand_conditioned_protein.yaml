@@ -1,0 +1,7 @@
+defaults:
+  - island
+  - _self_
+
+frequency: 1.0
+name: ligand_conditioned_protein
+molecule_conditioning_mode: ligand_conditioned_protein_design

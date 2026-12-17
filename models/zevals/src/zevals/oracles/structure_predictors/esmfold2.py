@@ -34,6 +34,7 @@ Hydra config: configs/oracle/structure_predictor/esmfold2.yaml
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 from typing import Any
@@ -198,6 +199,11 @@ class ESMFold2Predictor(BaseStructurePredictor):
         seed: int = 0,
         device: str | None = None,
         esmc_model_name: str | None = None,
+        write_pae: bool = False,
+        score_ipsae2: bool = False,
+        ipsae2_all_pairs: bool = False,
+        ipsae2_d0_by_type: dict[str, float | None] | None = None,
+        ipsae2_protein_min_d0: float = 1.0,
         **kwargs: Any,
     ) -> None:
         # num_samples flows through to BaseStructurePredictor; num_recycles is
@@ -214,6 +220,13 @@ class ESMFold2Predictor(BaseStructurePredictor):
         self.num_loops = num_loops
         self.num_sampling_steps = num_sampling_steps
         self.seed = seed
+        self.write_pae = write_pae or score_ipsae2
+        self.score_ipsae2 = score_ipsae2
+        self.ipsae2_all_pairs = ipsae2_all_pairs
+        from zevals.interfaces._ipsae2_d0 import resolve_d0
+
+        self.ipsae2_d0_by_type = resolve_d0(ipsae2_d0_by_type, ipsae2_protein_min_d0)
+        self.ipsae2_protein_min_d0 = ipsae2_protein_min_d0
         self.esmc_model_name = esmc_model_name or os.environ.get(
             "ESMFOLD2_STEM_MODEL_NAME"
         )
@@ -256,6 +269,9 @@ class ESMFold2Predictor(BaseStructurePredictor):
         for seq_id, seq in records:
             _validate_sequence(seq, self.entity_type, seq_id)
             for sample in range(self.num_samples):
+                suffix = "" if self.num_samples == 1 else f"_sample{sample}"
+                cif_path = output_dir / f"{seq_id}{suffix}.cif"
+                self._check_confidence_paths(cif_path)
                 spi = structure_input(sequences=[entity_input(id="A", sequence=seq)])
                 result = self._fold(builder, model, spi, sample)
 
@@ -276,6 +292,9 @@ class ESMFold2Predictor(BaseStructurePredictor):
                         ptm=float(result.ptm)
                         if result.ptm is not None
                         else float("nan"),
+                        extra=self._save_confidence(
+                            result, cif_path, score=False, sample=sample
+                        ),
                     )
                 )
 
@@ -299,9 +318,10 @@ class ESMFold2Predictor(BaseStructurePredictor):
 
         predictions: list[ComplexPrediction] = []
         for sample in range(self.num_samples):
-            result = self._fold(builder, model, structure_input, sample)
             suffix = "" if self.num_samples == 1 else f"_sample{sample}"
             cif_path = output_dir / f"{name}{suffix}.cif"
+            self._check_confidence_paths(cif_path)
+            result = self._fold(builder, model, structure_input, sample)
             cif_path.write_text(result.complex.to_mmcif())
             predictions.append(
                 ComplexPrediction(
@@ -312,10 +332,61 @@ class ESMFold2Predictor(BaseStructurePredictor):
                     extra={
                         "backend": self.model_name,
                         "pair_chains_iptm": getattr(result, "pair_chains_iptm", None),
+                        **self._save_confidence(
+                            result, cif_path, score=self.score_ipsae2, sample=sample
+                        ),
                     },
                 )
             )
         return predictions
+
+    def _check_confidence_paths(self, cif_path: Path) -> None:
+        if self.write_pae and any(
+            path.exists()
+            for path in (
+                cif_path,
+                cif_path.with_suffix(".pae.json.gz"),
+                cif_path.with_suffix(".ipsae2.json"),
+            )
+        ):
+            raise FileExistsError(
+                f"PAE-enabled prediction requires new output paths: {cif_path}"
+            )
+
+    def _save_confidence(
+        self, result: Any, cif_path: Path, *, score: bool, sample: int
+    ) -> dict[str, Any]:
+        if not self.write_pae:
+            return {}
+        from zevals.oracles.structure_predictors.esmfold2_pae import write_pae_artifact
+
+        extra = write_pae_artifact(
+            result,
+            cif_path,
+            {
+                "model_name": self.model_name,
+                "model_revision": self.model_revision,
+                "num_loops": self.num_loops,
+                "num_sampling_steps": self.num_sampling_steps,
+                "seed": self.seed + sample,
+            },
+        )
+        if score:
+            from zevals.interfaces import compute_ipsae2
+
+            result = compute_ipsae2(
+                cif_path,
+                extra["pae_path"],
+                all_pairs=self.ipsae2_all_pairs,
+                d0_by_type=self.ipsae2_d0_by_type,
+                protein_min_d0=self.ipsae2_protein_min_d0,
+            )
+            path = cif_path.with_suffix(".ipsae2.json")
+            with path.open("x") as stream:
+                json.dump(result.to_dict(), stream, indent=2, allow_nan=False)
+                stream.write("\n")
+            extra.update(ipsae2_path=path, ipsae2=result.to_dict())
+        return extra
 
     def _fold(self, builder: Any, model: Any, structure_input: Any, sample: int) -> Any:
         if not self.use_svd_retry:
@@ -387,6 +458,11 @@ class ESMFold2Predictor(BaseStructurePredictor):
             assert self._input_types is not None
             return self._model, self._builder, self._input_types
 
+        if self.score_ipsae2:
+            from zevals.interfaces.ipsae2 import _backend
+
+            _backend()  # Fail on missing/incompatible dependencies before loading weights.
+
         from esm.models.esmfold2 import (
             DNAInput,
             ESMFold2InputBuilder,
@@ -425,7 +501,17 @@ class ESMFold2Predictor(BaseStructurePredictor):
         model.requires_grad_(False)
 
         self._model = model
-        self._builder = ESMFold2InputBuilder()
+        if self.write_pae:
+            from zevals.oracles.structure_predictors.esmfold2_pae import (
+                PAEExportBuilderMixin,
+            )
+
+            class PAEInputBuilder(PAEExportBuilderMixin, ESMFold2InputBuilder):
+                pass
+
+            self._builder = PAEInputBuilder()
+        else:
+            self._builder = ESMFold2InputBuilder()
         self._input_types = {
             "protein": ProteinInput,
             "rna": RNAInput,

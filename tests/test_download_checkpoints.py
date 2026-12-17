@@ -10,6 +10,7 @@ from rich.console import Console
 from typer.testing import CliRunner
 
 from nucleus.inference_engines.checkpoint_registry import (
+    PAPER_CHECKPOINT_REVISION,
     REGISTERED_CHECKPOINTS,
     RegisteredCheckpoint,
 )
@@ -26,13 +27,15 @@ def test_paper_registry_matches_verified_hub_inventory() -> None:
         for name, checkpoint in REGISTERED_CHECKPOINTS.items()
         if checkpoint.repo_id == manifest["repo_id"] and name != "zatom2"
     }
-    assert len(paper) == len(manifest["checkpoints"]) == 27
+    assert PAPER_CHECKPOINT_REVISION == manifest["revision"]
+    assert len(paper) == len(manifest["checkpoints"]) == 25
     assert {checkpoint.repo_filename for checkpoint in paper.values()} == set(
         manifest["checkpoints"]
     )
     for name, checkpoint in paper.items():
         remote = manifest["checkpoints"][checkpoint.repo_filename]
         assert checkpoint.sha256 == remote["sha256"]
+        assert checkpoint.revision == manifest["revision"]
         assert checkpoint.url is None
         assert re.fullmatch(r"[0-9a-f]{64}", checkpoint.sha256)
         # CLI identifiers and Hub directories must use the same table/figure.
@@ -54,16 +57,39 @@ def test_paper_registry_matches_verified_hub_inventory() -> None:
 @pytest.mark.parametrize(
     ("name", "step"),
     [
+        ("zatom2-table2-geom-drugs-unconditional", 57900),
         ("zatom2-table3-scope-no-pretraining", 25000),
         ("zatom2-table3-scope-from-joint-force-conditioned", 120000),
         ("zatom2-table3-scope-from-joint-properties-force-conditioned", 130000),
         ("zatom2-table3-scope-from-joint-without-force-conditioning", 125000),
+        (
+            "zatom2-table11-scope-from-joint-properties-force-conditioned-mat10-1-1",
+            155000,
+        ),
+        ("zatom2-table11-scope-zatom2-s-no-pretraining", 35000),
+        (
+            "zatom2-table11-scope-zatom2-s-from-omol25-unconditional-"
+            "without-force-conditioning",
+            145000,
+        ),
+        (
+            "zatom2-table11-scope-zatom2-s-from-omol25-unconditional-"
+            "force-conditioned",
+            135000,
+        ),
+        (
+            "zatom2-table11-scope-zatom2-s-from-omol25-joint-force-conditioned",
+            140000,
+        ),
+        ("zatom2-table20-mp20-structure-prediction", 21600),
+        ("zatom2-table24-spindr-no-pretraining", 35000),
+        ("zatom2-table24-spindr-from-joint-properties-force-conditioned", 145000),
     ],
 )
 def test_protein_identifiers_install_selected_checkpoints(
     name: str, step: int, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """The CLI must fetch each final protein selection, including scratch at 25k."""
+    """The CLI must fetch each final benchmark, protein, and binder selection."""
     payload = b"paper-ready-protein-checkpoint"
     checkpoint = REGISTERED_CHECKPOINTS[name]
     remote_filename = (
@@ -91,6 +117,7 @@ def test_protein_identifiers_install_selected_checkpoints(
     assert len(calls) == 1
     assert calls[0]["repo_id"] == "Zatom-AI/Zatom-2"
     assert calls[0]["filename"] == remote_filename
+    assert calls[0]["revision"] == PAPER_CHECKPOINT_REVISION
 
 
 @pytest.mark.parametrize("selection", ["all", "base-models"])
@@ -136,16 +163,30 @@ def test_list_available_and_examples_use_current_identifiers(
         assert name in REGISTERED_CHECKPOINTS or name in {"all", "base-models"}
 
 
-def test_deleted_scratch_checkpoint_is_not_silently_replaced(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+@pytest.mark.parametrize(
+    "removed_id",
+    [
+        "zatom2-table4-scope-no-pretraining-epoch1",
+        "zatom2-table1-joint-properties-ablation-raw-epoch79",
+        "zatom2-table1-joint-no-force-ablation",
+        "zatom2-table1-joint-no-force-ablation-raw-epoch80",
+        "zatom2-table10-properties-finetune-from-joint-properties",
+        "zatom2-figure3-500k-joint-properties-ablation",
+        "zatom2-figure3-500k-joint-properties-ablation-epoch40",
+        "zatom2-figure3-zatom2-l-500k-joint-properties-ablation",
+        "zatom2-figure3-zatom2-l-500k-joint-properties-ablation-epoch40",
+    ],
+)
+def test_deleted_checkpoints_are_not_silently_replaced(
+    removed_id: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """The removed epoch-1 ID must not silently return different trained weights."""
+    """Removed checkpoint IDs must not silently return different trained weights."""
     monkeypatch.setattr(
         download_checkpoints, "_resolve_checkpoint_dirs", lambda _: [tmp_path]
     )
     result = CliRunner().invoke(
         download_checkpoints.app,
-        ["install", "zatom2-table4-scope-no-pretraining-epoch1"],
+        ["install", removed_id],
     )
     assert result.exit_code == 1
     assert "Unknown model" in result.output

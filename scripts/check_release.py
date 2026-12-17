@@ -91,15 +91,16 @@ def audit():
             if isinstance(spec, dict) and spec.get("input"):
                 if not (p.parent / spec["input"]).is_file():
                     errors.append(f'Missing input: {p.name}:{key}: {spec["input"]}')
-    page = ROOT / "models/zatom2/docs/index.html"
-    parser = Resources()
-    parser.feed(page.read_text())
-    for value in parser.paths:
-        url = urlsplit(value)
-        if not url.scheme and not url.netloc and url.path:
-            if not (page.parent / unquote(url.path)).is_file():
-                errors.append(f"Missing page resource: {value}")
-    for stylesheet in (page.parent / "static").rglob("*.css"):
+    docs_dir = ROOT / "models/zatom2/docs"
+    for page in sorted(docs_dir.glob("*.html")):
+        parser = Resources()
+        parser.feed(page.read_text())
+        for value in parser.paths:
+            url = urlsplit(value)
+            if not url.scheme and not url.netloc and url.path:
+                if not (page.parent / unquote(url.path)).is_file():
+                    errors.append(f"Missing page resource ({page.name}): {value}")
+    for stylesheet in (docs_dir / "static").rglob("*.css"):
         for value in re.findall(r"url\(([^)]+)\)", stylesheet.read_text()):
             url = urlsplit(value.strip("\"' "))
             if not url.scheme and not url.netloc and url.path:

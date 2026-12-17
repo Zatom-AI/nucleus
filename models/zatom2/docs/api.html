@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zatom-2 Python API Reference — Documentation (ICLR 2027)</title>
+
+  <meta name="description" content="Comprehensive Read-the-Docs style Python API reference for Zatom-2 (Published at ICLR 2027): zatom2 models, inference engine, MLIP property prediction, nucleus flow matching & transforms, 25 verified checkpoints, Hydra configs, and zevals evaluation suite.">
+  <meta name="keywords" content="Zatom-2, Python API, Documentation, Read the Docs, ICLR 2027, Nucleus, Zevals, Flow Matching, MLIP, OMol25, OMat24, SCOPe, SPINDR, ipSAE2">
+  <meta name="author" content="Miruna Cretu, Alex Abrudan, Antonia Panescu, Tynan Perez, Rishabh Anand, N. Benjamin Erichson, Michael W. Mahoney, Samuel Blau, Joseph Jacobson, Rafael Gómez-Bombarelli, Rex Ying, Tuomas Knowles, Pietro Liò, Alex Morehead">
+
+  <meta property="og:title" content="Zatom-2 Python API Reference (ICLR 2027)">
+  <meta property="og:description" content="Complete Python API, CLI, checkpoint registry, Hydra configuration, and Zevals reference for Zatom-2.">
+  <meta property="og:image" content="static/images/figure1_architecture.png">
+  <meta property="og:type" content="website">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="static/images/favicon.png">
+  <link rel="shortcut icon" href="static/images/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="static/images/apple-touch-icon.png">
+
+  <!-- Prevent theme flash (synced with index.html) -->
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('zatom2-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- API Documentation Stylesheet -->
+  <link rel="stylesheet" href="static/css/api.css">
+</head>
+<body>
+  <a href="#docs-main-content" class="skip-link">Skip to API documentation</a>
+
+  <!-- Top Documentation Header Bar -->
+  <header class="docs-header">
+    <div class="docs-header-inner">
+      <div class="header-left">
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open navigation sidebar" aria-controls="docs-sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <a href="index.html" class="header-brand">
+          <img src="static/images/favicon.svg" alt="" width="26" height="26">
+          <span>Zatom-2</span>
+          <span class="header-venue-chip">ICLR 2027</span>
+        </a>
+        <span class="header-sep" aria-hidden="true">/</span>
+        <span class="header-doc-title">Python API Reference</span>
+      </div>
+
+      <button type="button" class="header-search-btn" id="header-search-btn" aria-label="Search API documentation">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>Search classes, functions, configs&hellip;</span>
+        <kbd>&#8984;K</kbd>
+      </button>
+
+      <div class="header-right">
+        <a href="index.html" class="header-link">Project Page</a>
+        <a href="https://github.com/Zatom-AI/nucleus" class="header-link hide-sm" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://huggingface.co/Zatom-AI/Zatom-2" class="header-link hide-sm" target="_blank" rel="noopener noreferrer">Hugging Face</a>
+        <a href="https://pypi.org/project/zatom-nucleus/" class="header-link hide-sm" target="_blank" rel="noopener noreferrer">PyPI</a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme" aria-pressed="false" title="Switch color theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+  <!-- 3-Column Read-the-Docs Shell -->
+  <div class="docs-shell">
+    <!-- Left Sidebar Navigation Tree -->
+    <aside class="docs-sidebar" id="docs-sidebar" aria-label="Python API navigation">
+      <div class="sidebar-version">
+        <div><strong>zatom2</strong> v0.1.0</div>
+        <span class="sidebar-version-tag">ICLR 2027</span>
+      </div>
+
+      <div class="sidebar-filter-wrap">
+        <svg class="sidebar-filter-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <label for="sidebar-filter" class="sr-only">Filter sidebar navigation</label>
+        <input type="search" id="sidebar-filter" class="sidebar-filter" placeholder="Filter sidebar&hellip;" autocomplete="off">
+      </div>
+
+      <nav aria-label="API reference tree">
+        <details class="nav-group" open>
+          <summary>Getting Started</summary>
+          <ul>
+            <li><a href="#overview" class="sidebar-link is-active">Overview &amp; Package Map</a></li>
+            <li><a href="#installation" class="sidebar-link">Installation &amp; Extras</a></li>
+            <li><a href="#quickstart-recipes" class="sidebar-link">Python Quickstart Recipes</a></li>
+            <li><a href="#environment-vars" class="sidebar-link">Environment Variables</a></li>
+          </ul>
+        </details>
+
+        <details class="nav-group" open>
+          <summary>User Guides</summary>
+          <ul>
+            <li><a href="#design-specs" class="sidebar-link">Input Specs &amp; Contig Grammar</a></li>
+            <li><a href="#force-conditioning-guide" class="sidebar-link">Force Conditioning &amp; CFG</a></li>
+            <li><a href="#mlip-guide" class="sidebar-link">MLIP Energy &amp; Forces</a></li>
+          </ul>
+        </details>
+
+        <details class="nav-group" open>
+          <summary>zatom2.model</summary>
+          <ul>
+            <li><a href="#zatom2-model" class="sidebar-link">Module Overview</a></li>
+            <li><a href="#api-zatom2-model-Zatom2" class="sidebar-link"><code>Zatom2</code></a></li>
+            <li><a href="#api-zatom2-model-Zatom2-predict_properties" class="sidebar-link"><code>Zatom2.predict_properties</code></a></li>
+            <li><a href="#api-zatom2-model-Zatom2-forward" class="sidebar-link"><code>Zatom2.forward</code></a></li>
+            <li><a href="#api-zatom2-model-Zatom2DiffusionModule" class="sidebar-link"><code>Zatom2DiffusionModule</code></a></li>
+            <li><a href="#api-zatom2-model-RFD3DiffusionModule" class="sidebar-link"><code>RFD3DiffusionModule</code></a></li>
+          </ul>
+        </details>
+
+        <details class="nav-group" open>
+          <summary>zatom2.run_inference</summary>
+          <ul>
+            <li><a href="#zatom2-inference" class="sidebar-link">Inference &amp; Batching</a></li>
+            <li><a href="#api-zatom2-run_inference-Zatom2InferenceEngine" class="sidebar-link"><code>Zatom2InferenceEngine</code></a></li>
+            <li><a href="#api-zatom2-run_inference-Zatom2Output" class="sidebar-link"><code>Zatom2Output</code></a></li>
+            <li><a href="#api-zatom2-run_inference-build_inference_engine" class="sidebar-link"><code>build_inference_engine</code></a></li>
+            <li><a href="#api-zatom2-run_inference-run_inference" class="sidebar-link"><code>run_inference</code></a></li>
+            <li><a href="#api-zatom2-run_inference-BondSidecarPipeline" class="sidebar-link"><code>BondSidecarPipeline</code></a></li>
+            <li><a href="#api-zatom2-inference_batching" class="sidebar-link"><code>inference_batching</code></a></li>
+          </ul>
+        </details>
+
+        <details class="nav-group" open>
+          <summary>zatom2 Evaluation</summary>
+          <ul>
+            <li><a href="#zatom2-evaluation" class="sidebar-link">Evaluation Modules</a></li>
+            <li><a href="#api-zatom2-mlip_evaluation-run_mlip_evaluation" class="sidebar-link"><code>mlip_evaluation</code></a></li>
+            <li><a href="#api-zatom2-generation_evaluation-run_generation_evaluation" class="sidebar-link"><code>generation_evaluation</code></a></li>
+            <li><a href="#api-zatom2-table2_evaluation-run_table2_evaluation" class="sidebar-link"><code>table2_evaluation</code></a></li>
+            <li><a href="#api-zatom2-table2_resume" class="sidebar-link"><code>table2_resume</code></a></li>
+          </ul>
+        </details>
+
+        <details class="nav-group">
+          <summary>Training &amp; CLI</summary>
+          <ul>
+            <li><a href="#training-cli" class="sidebar-link">Training &amp; Console Scripts</a></li>
+            <li><a href="#api-zatom2-train-train" class="sidebar-link"><code>zatom2.train.train</code></a></li>
+            <li><a href="#api-cli-zatom2" class="sidebar-link"><code>zatom2</code> CLI</a></li>
+            <li><a href="#api-cli-nucleus" class="sidebar-link"><code>nucleus</code> CLI</a></li>
+            <li><a href="#api-train-paper" class="sidebar-link"><code>scripts/train_paper.py</code></a></li>
+          </ul>
+        </details>
+
+        <details class="nav-group">
+          <summary>nucleus.model</summary>
+          <ul>
+            <li><a href="#nucleus-model" class="sidebar-link">Flow Matching &amp; Layers</a></li>
+            <li><a href="#api-nucleus-model-flow_matching" class="sidebar-link"><code>flow_matching</code></a></li>
+            <li><a href="#api-nucleus-model-inference_sampler-FlowMatchingEDMAdapter" class="sidebar-link"><code>FlowMatchingEDMAdapter</code></a></li>
+            <li><a href="#api-nucleus-model-inference_sampler-ZatomConditionalDiffusionSampler" class="sidebar-link"><code>ZatomConditionalDiffusionSampler</code></a></li>
+            <li><a href="#api-nucleus-model-layers-backbone-TransformerBackbone" class="sidebar-link"><code>TransformerBackbone</code></a></li>
+            <li><a href="#api-nucleus-model-layers-encoders-ZatomInitializer" class="sidebar-link"><code>ZatomInitializer</code></a></li>
+            <li><a href="#api-nucleus-model-layers-blocks" class="sidebar-link"><code>layers.blocks</code> &amp; Heads</a></li>
+            <li><a href="#api-nucleus-model-self_embedding_guidance-SelfEmbeddingConditioner" class="sidebar-link"><code>SelfEmbeddingConditioner</code></a></li>
+          </ul>
+        </details>
+
+        <details class="nav-group">
+          <summary>nucleus Data &amp; Transforms</summary>
+          <ul>
+            <li><a href="#nucleus-data" class="sidebar-link">Parsing, Transforms &amp; Utils</a></li>
+            <li><a href="#api-nucleus-inference_input_parsing-ZatomDesignInputSpecification" class="sidebar-link"><code>ZatomDesignInputSpecification</code></a></li>
+            <li><a href="#api-nucleus-transforms-pipelines-build_atom14_base_pipeline" class="sidebar-link"><code>build_atom14_base_pipeline</code></a></li>
+            <li><a href="#api-nucleus-transforms-diffusion-SampleFlowMatchingNoise" class="sidebar-link"><code>SampleFlowMatchingNoise</code></a></li>
+            <li><a href="#api-nucleus-transforms-molecule_transforms-AddMeanForceNormConditioning" class="sidebar-link"><code>AddMeanForceNormConditioning</code></a></li>
+            <li><a href="#api-nucleus-transforms-atomistic_property_transforms" class="sidebar-link"><code>atomistic_property_transforms</code></a></li>
+            <li><a href="#api-nucleus-transforms-material_transforms" class="sidebar-link"><code>material_transforms</code></a></li>
+            <li><a href="#api-nucleus-utils-atomistic_properties-AtomisticPropertyStatistics" class="sidebar-link"><code>AtomisticPropertyStatistics</code></a></li>
+            <li><a href="#api-nucleus-utils-materials" class="sidebar-link"><code>utils.materials</code> &amp; <code>utils.forces</code></a></li>
+            <li><a href="#api-nucleus-utils-datasets" class="sidebar-link"><code>SparseCollate</code> &amp; DataLoaders</a></li>
+          </ul>
+        </details>
+
+        <details class="nav-group">
+          <summary>nucleus Trainers &amp; Losses</summary>
+          <ul>
+            <li><a href="#nucleus-trainers" class="sidebar-link">Trainers, Losses &amp; Metrics</a></li>
+            <li><a href="#api-nucleus-trainers-zatom-ZatomDesignTrainer" class="sidebar-link"><code>ZatomDesignTrainer</code></a></li>
+            <li><a href="#api-nucleus-trainers-fabric-FabricTrainer" class="sidebar-link"><code>FabricTrainer</code></a></li>
+            <li><a href="#api-nucleus-metrics-losses-DiffusionLoss" class="sidebar-link"><code>DiffusionLoss</code> &amp; <code>SequenceLoss</code></a></li>
+            <li><a href="#api-nucleus-metrics-losses-AtomisticPropertyLoss" class="sidebar-link"><code>AtomisticPropertyLoss</code></a></li>
+            <li><a href="#api-nucleus-metrics-losses-MaterialGeometryLoss" class="sidebar-link"><code>MaterialGeometryLoss</code></a></li>
+            <li><a href="#api-nucleus-metrics-validation" class="sidebar-link">Validation Metric Adapters</a></li>
+          </ul>
+        </details>
+
+        <details class="nav-group" open>
+          <summary>Checkpoints &amp; Zevals</summary>
+          <ul>
+            <li><a href="#checkpoint-registry" class="sidebar-link">25-Checkpoint Registry</a></li>
+            <li><a href="#zevals-suite" class="sidebar-link"><code>zevals</code> Evaluation Suite</a></li>
+            <li><a href="#api-zevals-interfaces-ipsae2-compute_ipsae2" class="sidebar-link"><code>compute_ipsae2</code> &amp; <code>ESMFold2</code></a></li>
+            <li><a href="#hydra-configs" class="sidebar-link">Hydra Config Reference</a></li>
+          </ul>
+        </details>
+      </nav>
+    </aside>
+
+    <!-- Main Documentation Content -->
+    <main class="docs-main" id="docs-main-content">
+      <div class="docs-content">
+        <div class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="index.html">Zatom-2 (ICLR 2027)</a>
+          <span aria-hidden="true">/</span>
+          <span>Python API Reference</span>
+        </div>
+
+        <header class="doc-hero">
+          <h1>Zatom-2 Python API Reference</h1>
+          <p class="doc-lead">
+            Complete developer documentation for <strong>Zatom-2</strong> (published at <strong>ICLR 2027</strong>) across the <code>zatom2</code> model &amp; inference package, the shared <code>nucleus</code> flow-matching and training framework, the <code>nucleus</code> checkpoint manager (25 SHA-256 verified weights), Hydra configuration schemas, and the <code>zevals</code> cross-domain evaluation suite.
+          </p>
+          <div class="pkg-pills">
+            <a href="#zatom2-model" class="pkg-pill"><code>zatom2</code> Model &amp; Inference</a>
+            <a href="#nucleus-model" class="pkg-pill"><code>nucleus</code> Flow Matching &amp; Core</a>
+            <a href="#checkpoint-registry" class="pkg-pill"><code>nucleus_cli</code> 25 Checkpoints</a>
+            <a href="#zevals-suite" class="pkg-pill"><code>zevals</code> Evaluation &amp; ipSAE2</a>
+            <a href="#hydra-configs" class="pkg-pill"><code>Hydra 1.3</code> Configs</a>
+          </div>
+        </header>
+
+        <!-- ================================================================
+             SECTION 1: OVERVIEW, INSTALLATION & QUICKSTART
+             ================================================================ -->
+        <section class="api-section" id="overview">
+          <span class="section-kicker">Getting Started</span>
+          <h2>Overview &amp; Package Architecture</h2>
+          <p>
+            The Zatom-2 public release is organized as a modular Python monorepo built on PyTorch, Lightning Fabric, Hydra 1.3, and AtomWorks/Foundry. All four scientific domains&mdash;small molecules (<code>atom1</code>), periodic inorganic materials (<code>atom1</code>), <em>de novo</em> protein monomers (<code>atom14</code>), and ligand-conditioned protein binders (<code>atom1 + atom14</code>)&mdash;flow through one unified Python interface.
+          </p>
+
+          <div class="arch-grid">
+            <a href="#zatom2-model" class="arch-card">
+              <h3>zatom2.*</h3>
+              <p>Top-level <code>Zatom2</code> module, <code>Zatom2DiffusionModule</code>, <code>Zatom2InferenceEngine</code>, <code>Zatom2Output</code>, distributed MLIP/generation/Table-2 evaluators, and the <code>zatom2</code> CLI.</p>
+            </a>
+            <a href="#nucleus-model" class="arch-card">
+              <h3>nucleus.*</h3>
+              <p>Linear flow matching, EDM adapter &amp; sampler, multiscale <code>TransformerBackbone</code>, transforms, <code>ZatomDesignTrainer</code>, multitask losses, periodic cell math, and checkpoint registry.</p>
+            </a>
+            <a href="#zevals-suite" class="arch-card">
+              <h3>zevals.*</h3>
+              <p>Unified cross-domain evaluation pipelines (<code>ZevalSuite</code>), PoseBusters, AFD, UMA-S-1p2 forces, LeMat-GenBench, <code>ESMFold2Predictor</code>, and directional <code>ipSAE2</code>.</p>
+            </a>
+            <a href="#hydra-configs" class="arch-card">
+              <h3>models/zatom2/configs/</h3>
+              <p>Packaged Hydra 1.3 configuration trees for Small (73M), Base (140M), and Large (274M) models, force-only CFG, training conditions, and all ICLR 2027 paper experiments.</p>
+            </a>
+          </div>
+
+          <h3 class="api-subhead" id="installation">Installation &amp; Optional Extras</h3>
+          <p>
+            Install directly from PyPI for inference and programmatic usage, or perform an editable monorepo install with <code>uv</code> for training, custom transforms, and evaluation scripts. Python <code>3.12+</code> and Pydantic <code>&ge;2.0,&lt;3</code> are required.
+          </p>
+
+          <div class="code-block">
+            <div class="code-block-head">
+              <span>bash &middot; PyPI or Editable Source Install</span>
+              <button type="button" class="code-copy-btn">Copy</button>
+            </div>
+            <pre><code><span class="tok-com"># Option A: PyPI install (zatom-nucleus + zatom2 + zevals)</span>
+uv venv --python 3.12 &amp;&amp; source .venv/bin/activate
+uv pip install zatom-nucleus zatom2 zevals
+
+<span class="tok-com"># Option B: Editable monorepo install (development, training, ICLR reproduction)</span>
+git clone https://github.com/Zatom-AI/nucleus.git &amp;&amp; cd nucleus
+uv sync
+
+<span class="tok-com"># Fetch the default 270M multitask checkpoint (Config VI, aliased as 'zatom2')</span>
+nucleus list-available
+nucleus install zatom2</code></pre>
+          </div>
+
+          <div class="admonition is-tip">
+            <div class="admonition-title">Tip &middot; SPINDR &amp; ipSAE2 Oracle Environment</div>
+            <p>
+              For holo ESMFold2-Fast refolding, LigandMPNN, PoseBusters, and Dunbrack <code>ipSAE2</code> interface scoring on SPINDR ligand binders, install the optional <code>ipsae2</code> extra (<code>uv pip install -e "models/zevals[ipsae2]"</code>) or bootstrap an isolated scoring venv via <code>bash scripts/setup_spindr_eval_venv.sh</code>.
+            </p>
+          </div>
+
+          <h3 class="api-subhead" id="quickstart-recipes">Python Quickstart Recipes</h3>
+          <p>
+            Select a scientific workflow below for copy-pasteable Python code using the real <code>zatom2</code> and <code>nucleus</code> APIs.
+          </p>
+
+          <div class="doc-tabs">
+            <div class="doc-tablist" role="tablist" aria-label="Quickstart API recipes">
+              <button type="button" class="doc-tab-btn" role="tab" id="qtab-mol" aria-controls="qpanel-mol" aria-selected="true" tabindex="0">Molecule (OMol25)</button>
+              <button type="button" class="doc-tab-btn" role="tab" id="qtab-mat" aria-controls="qpanel-mat" aria-selected="false" tabindex="-1">Periodic Material</button>
+              <button type="button" class="doc-tab-btn" role="tab" id="qtab-prot" aria-controls="qpanel-prot" aria-selected="false" tabindex="-1">Protein &amp; SPINDR</button>
+              <button type="button" class="doc-tab-btn" role="tab" id="qtab-mlip" aria-controls="qpanel-mlip" aria-selected="false" tabindex="-1">MLIP Energy/Forces</button>
+              <button type="button" class="doc-tab-btn" role="tab" id="qtab-flow" aria-controls="qpanel-flow" aria-selected="false" tabindex="-1">Direct Model / Flow API</button>
+            </div>
+
+            <div class="doc-tabpanel is-active" id="qpanel-mol" role="tabpanel" aria-labelledby="qtab-mol">
+              <div class="code-block">
+                <div class="code-block-head">
+                  <span>python &middot; Force-Conditioned Molecule Generation with Force-Only CFG</span>
+                  <button type="button" class="code-copy-btn">Copy</button>
+                </div>
+                <pre><code><span class="tok-kw">from</span> hydra <span class="tok-kw">import</span> compose, initialize_config_dir
+<span class="tok-kw">from</span> zatom2.cli <span class="tok-kw">import</span> _get_config_path
+<span class="tok-kw">from</span> zatom2.run_inference <span class="tok-kw">import</span> build_inference_engine
+
+<span class="tok-kw">with</span> initialize_config_dir(config_dir=_get_config_path(), version_base=<span class="tok-str">"1.3"</span>):
+    cfg = compose(
+        config_name=<span class="tok-str">"inference"</span>,
+        overrides=[
+            <span class="tok-str">"ckpt_path=zatom2"</span>,
+            <span class="tok-str">"inputs=models/zatom2/docs/examples/demo.json"</span>,
+            <span class="tok-str">"out_dir=logs/api_demo_mol"</span>,
+            <span class="tok-str">"classifier_free_guidance=force_only"</span>,
+            <span class="tok-str">"inference_sampler.cfg_scale=2.0"</span>,
+            <span class="tok-str">"diffusion_batch_size=4"</span>,
+            <span class="tok-str">"save_molecules=true"</span>,
+        ],
+    )
+
+engine = build_inference_engine(cfg)
+engine.initialize()
+outputs = engine.run(inputs=cfg.inputs, n_batches=<span class="tok-num">1</span>, out_dir=cfg.out_dir)</code></pre>
+              </div>
+            </div>
+
+            <div class="doc-tabpanel" id="qpanel-mat" role="tabpanel" aria-labelledby="qtab-mat">
+              <div class="code-block">
+                <div class="code-block-head">
+                  <span>python &middot; Periodic Crystal Generation &amp; Pymatgen Conversion</span>
+                  <button type="button" class="code-copy-btn">Copy</button>
+                </div>
+                <pre><code><span class="tok-kw">from</span> hydra <span class="tok-kw">import</span> compose, initialize_config_dir
+<span class="tok-kw">from</span> nucleus.utils.materials <span class="tok-kw">import</span> atom_array_to_pymatgen_structure, get_material_lattice
+<span class="tok-kw">from</span> zatom2.cli <span class="tok-kw">import</span> _get_config_path
+<span class="tok-kw">from</span> zatom2.run_inference <span class="tok-kw">import</span> build_inference_engine
+
+<span class="tok-kw">with</span> initialize_config_dir(config_dir=_get_config_path(), version_base=<span class="tok-str">"1.3"</span>):
+    cfg = compose(
+        config_name=<span class="tok-str">"inference"</span>,
+        overrides=[
+            <span class="tok-str">"ckpt_path=zatom2-table9-joint-properties-mat10-1-1"</span>,
+            <span class="tok-str">"inputs=models/zatom2/docs/examples/material.json"</span>,
+            <span class="tok-str">"out_dir=null"</span>,  <span class="tok-com"># return Zatom2Output objects in memory</span>
+            <span class="tok-str">"material_coordinate_output_source=fractional"</span>,
+            <span class="tok-str">"wrap_material_euclidean_coordinates=true"</span>,
+        ],
+    )
+
+engine = build_inference_engine(cfg)
+engine.initialize()
+results = engine.run(inputs=cfg.inputs, n_batches=<span class="tok-num">1</span>, out_dir=<span class="tok-kw">None</span>)
+
+<span class="tok-kw">for</span> sample_id, out_list <span class="tok-kw">in</span> results.items():
+    atom_array = out_list[<span class="tok-num">0</span>].atom_array
+    structure = atom_array_to_pymatgen_structure(atom_array)
+    lattice = get_material_lattice(atom_array)
+    print(sample_id, structure.composition.reduced_formula, lattice[<span class="tok-str">"lattice_lengths"</span>])</code></pre>
+              </div>
+            </div>
+
+            <div class="doc-tabpanel" id="qpanel-prot" role="tabpanel" aria-labelledby="qtab-prot">
+              <div class="code-block">
+                <div class="code-block-head">
+                  <span>python &middot; SCOPe Protein Monomer &amp; SPINDR Ligand-Conditioned Binder Design</span>
+                  <button type="button" class="code-copy-btn">Copy</button>
+                </div>
+                <pre><code><span class="tok-kw">from</span> hydra <span class="tok-kw">import</span> compose, initialize_config_dir
+<span class="tok-kw">from</span> zatom2.cli <span class="tok-kw">import</span> _get_config_path
+<span class="tok-kw">from</span> zatom2.run_inference <span class="tok-kw">import</span> build_inference_engine
+
+<span class="tok-com"># 1. Length-extrapolated SCOPe monomer (Table 11, 80.7% OOD designability)</span>
+<span class="tok-kw">with</span> initialize_config_dir(config_dir=_get_config_path(), version_base=<span class="tok-str">"1.3"</span>):
+    cfg = compose(
+        config_name=<span class="tok-str">"inference"</span>,
+        overrides=[
+            <span class="tok-str">"ckpt_path=zatom2-table11-scope-from-joint-properties-force-conditioned-mat10-1-1"</span>,
+            <span class="tok-str">"inputs=models/zatom2/docs/examples/protein.json"</span>,
+            <span class="tok-str">"out_dir=logs/scope_monomer"</span>,
+            <span class="tok-str">"inference_sampler.num_timesteps=200"</span>,
+            <span class="tok-str">"inference_sampler.step_scale=1.5"</span>,
+            <span class="tok-str">"inference_sampler.gamma_0=0.6"</span>,
+        ],
+    )
+engine = build_inference_engine(cfg)
+engine.initialize()
+engine.run(inputs=cfg.inputs, n_batches=<span class="tok-num">1</span>, out_dir=cfg.out_dir)
+
+<span class="tok-com"># 2. SPINDR ligand-conditioned protein binder (Table 24, motif-centered)</span>
+<span class="tok-com"># Input JSON entry: {"input": "ligand_only.cif", "contig": "132-132", "ligand": "LA0"}</span>
+<span class="tok-com"># Use ckpt_path=zatom2-table24-spindr-from-joint-properties-force-conditioned</span>
+<span class="tok-com"># and inference_sampler.center_option=motif</span></code></pre>
+              </div>
+            </div>
+
+            <div class="doc-tabpanel" id="qpanel-mlip" role="tabpanel" aria-labelledby="qtab-mlip">
+              <div class="code-block">
+                <div class="code-block-head">
+                  <span>python &middot; Single-Pass Clean-Endpoint MLIP Energy &amp; Force Prediction</span>
+                  <button type="button" class="code-copy-btn">Copy</button>
+                </div>
+                <pre><code><span class="tok-kw">import</span> json
+<span class="tok-kw">from</span> pathlib <span class="tok-kw">import</span> Path
+<span class="tok-kw">from</span> hydra <span class="tok-kw">import</span> compose, initialize_config_dir
+<span class="tok-kw">from</span> zatom2.cli <span class="tok-kw">import</span> _get_config_path
+<span class="tok-kw">from</span> zatom2.run_inference <span class="tok-kw">import</span> build_inference_engine
+
+<span class="tok-com"># Fixed coordinates + fixed sequence triggers clean-endpoint t=1 MLIP mode</span>
+spec = {
+    <span class="tok-str">"my_crystal"</span>: {
+        <span class="tok-str">"input"</span>: <span class="tok-str">"models/zatom2/docs/examples/input_cifs/omat24_rattled_300_train_0001.cif"</span>,
+        <span class="tok-str">"contig"</span>: <span class="tok-str">"A1"</span>,
+        <span class="tok-str">"select_fixed_atoms"</span>: <span class="tok-kw">True</span>,
+        <span class="tok-str">"select_unfixed_sequence"</span>: <span class="tok-kw">False</span>,
+    }
+}
+manifest = Path(<span class="tok-str">"logs/mlip_request.json"</span>)
+manifest.parent.mkdir(parents=<span class="tok-kw">True</span>, exist_ok=<span class="tok-kw">True</span>)
+manifest.write_text(json.dumps(spec, indent=<span class="tok-num">2</span>))
+
+<span class="tok-kw">with</span> initialize_config_dir(config_dir=_get_config_path(), version_base=<span class="tok-str">"1.3"</span>):
+    cfg = compose(
+        config_name=<span class="tok-str">"inference"</span>,
+        overrides=[
+            <span class="tok-str">"ckpt_path=zatom2"</span>,
+            f<span class="tok-str">"inputs={manifest}"</span>,
+            <span class="tok-str">"out_dir=logs/mlip_out"</span>,
+            <span class="tok-str">"save_cifs=false"</span>,
+        ],
+    )
+
+engine = build_inference_engine(cfg)
+engine.initialize()
+engine.run(inputs=str(manifest), n_batches=<span class="tok-num">1</span>, out_dir=<span class="tok-str">"logs/mlip_out"</span>)
+meta = json.loads(next(Path(<span class="tok-str">"logs/mlip_out"</span>).glob(<span class="tok-str">"*.json"</span>)).read_text())
+print(meta[<span class="tok-str">"atomistic_properties"</span>][<span class="tok-str">"energy_eV"</span>])</code></pre>
+              </div>
+            </div>
+
+            <div class="doc-tabpanel" id="qpanel-flow" role="tabpanel" aria-labelledby="qtab-flow">
+              <div class="code-block">
+                <div class="code-block-head">
+                  <span>python &middot; Direct Zatom2.predict_properties() &amp; Flow-Matching Primitives</span>
+                  <button type="button" class="code-copy-btn">Copy</button>
+                </div>
+                <pre><code><span class="tok-kw">import</span> torch
+<span class="tok-kw">from</span> nucleus.model.flow_matching <span class="tok-kw">import</span> (
+    sample_time,
+    interpolate,
+    endpoint_from_velocity,
+    edm_noise_to_flow_time,
+)
+
+<span class="tok-com"># Linear flow matching: t=0 is Gaussian prior (sigma_data=16 A), t=1 is clean geometry</span>
+clean = torch.randn(<span class="tok-num">4</span>, <span class="tok-num">32</span>, <span class="tok-num">3</span>)
+prior = <span class="tok-num">16.0</span> * torch.randn_like(clean)
+t = sample_time(<span class="tok-num">4</span>, beta_alpha=<span class="tok-num">1.9</span>, uniform_probability=<span class="tok-num">0.02</span>, min_time=<span class="tok-num">1e-3</span>)
+x_t = interpolate(clean, prior, t)
+v_true = clean - prior
+x_1_hat = endpoint_from_velocity(x_t, v_true, t)  <span class="tok-com"># exact recovery of clean</span>
+
+<span class="tok-com"># Direct property evaluation on an instantiated Zatom2 module (preserving EMA via forward):</span>
+<span class="tok-com"># out = ema_model(input=network_input, property_prediction_atom_types="known")</span>
+<span class="tok-com"># energy_eV = out["energy_B"]        # [B] float64</span>
+<span class="tok-com"># forces    = out["forces_L"]        # [L, 3] float32 (eV / Angstrom)</span></code></pre>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="api-subhead" id="environment-vars">Environment Variables</h3>
+          <div class="table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Variable</th>
+                  <th>Default</th>
+                  <th>Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>NUCLEUS_CHECKPOINT_DIRS</code></td><td><code>~/.nucleus/checkpoints</code></td><td>Colon-separated search paths prepended ahead of the default checkpoint directory.</td></tr>
+                <tr><td><code>PROJECT_ROOT</code></td><td>Auto-detected</td><td>Monorepo root resolved by <code>rootutils</code> / <code>zatom2.cli._get_config_path()</code>.</td></tr>
+                <tr><td><code>NUCLEUS_DATA_PATH</code></td><td><code>./data</code></td><td>Root directory for OMol25, OMat24, QM9, MP20, GEOM-Drugs, and SCOPe datasets.</td></tr>
+                <tr><td><code>ATOMWORKS_DATA_PATH</code></td><td><code>./data</code></td><td>Local AtomWorks CCD mirror / PDB data directory.</td></tr>
+                <tr><td><code>SPINDR_DATA_DIR</code></td><td><code>./data/spindr/processed_le384</code></td><td>Processed SPINDR &le;384 ligand-binder dataset directory.</td></tr>
+                <tr><td><code>OMOL25_VAL_DIR</code> / <code>OMAT24_VAL_DIR</code></td><td><code>&lt;DATA_DIR&gt;/../val</code></td><td>ASE-LMDB validation shard paths consumed by <code>zatom2 evaluate-mlip</code>.</td></tr>
+                <tr><td><code>DISABLE_CUEQUIVARIANCE</code></td><td><code>false</code></td><td>Set <code>true</code> to force manual attention instead of <code>cuequivariance_torch</code> on CUDA.</td></tr>
+                <tr><td><code>ZATOM2_LOW_MEMORY_MODE</code></td><td>unset</td><td>Set <code>1</code> to enable chunked pairwise atom embedding (<code>chunked_pll</code>) in <code>Zatom2</code>.</td></tr>
+                <tr><td><code>TYPE_CHECK</code> / <code>DEBUG</code> / <code>NAN_CHECK</code></td><td><code>false</code> / <code>false</code> / <code>true</code></td><td>Enable runtime <code>beartype</code>/<code>jaxtyping</code> checks, verbose logging, or NaN assertions in <code>nucleus</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             SECTION 2: USER GUIDES
+             ================================================================ -->
+        <section class="api-section" id="design-specs">
+          <span class="section-kicker">User Guides</span>
+          <h2>Input Specifications, Force Conditioning &amp; MLIP</h2>
+
+          <h3 class="api-subhead">Design Specification Schema &amp; Contig Grammar</h3>
+          <p>
+            Zatom-2 extends RFdiffusion3's JSON manifest schema via <a href="#api-nucleus-inference_input_parsing-ZatomDesignInputSpecification"><code>ZatomDesignInputSpecification</code></a> and <code>install_molecule_contig_support()</code>. Each entry in an input JSON dictionary specifies one design, structure-prediction, binder-scaffolding, or MLIP task:
+          </p>
+
+          <div class="table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Task Type</th>
+                  <th><code>contig</code> / <code>length</code></th>
+                  <th>Key Flags</th>
+                  <th>Reference Example</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Unconditional Molecule</td>
+                  <td><code>"38m"</code> (38 diffused <code>atom1</code> molecule atoms)</td>
+                  <td><code>total_charge</code> (int), <code>spin_multiplicity</code> (&ge;1)</td>
+                  <td><code>models/zatom2/docs/examples/demo.json</code></td>
+                </tr>
+                <tr>
+                  <td>Unconditional Material</td>
+                  <td><code>"4M"</code> (4 diffused <code>atom1</code> crystal atoms)</td>
+                  <td>Optional <code>extra.mean_force_norm</code>, <code>has_mean_force_norm</code></td>
+                  <td><code>models/zatom2/docs/examples/material.json</code></td>
+                </tr>
+                <tr>
+                  <td>Protein Monomer (SCOPe)</td>
+                  <td><code>"length": 100</code> (or <code>"50-256"</code>)</td>
+                  <td><code>plddt_enhanced: false</code></td>
+                  <td><code>models/zatom2/docs/examples/protein.json</code></td>
+                </tr>
+                <tr>
+                  <td>Protein-Conditioned Ligand</td>
+                  <td><code>"A1-99,/0,B1-99,/0,45m"</code></td>
+                  <td><code>input: "input_cifs/1hsg.cif"</code></td>
+                  <td><code>models/zatom2/docs/examples/pdb_ligand_1hsg.json</code></td>
+                </tr>
+                <tr>
+                  <td>SPINDR Ligand Binder</td>
+                  <td><code>"contig": "132-132"</code>, <code>"ligand": "LA0"</code></td>
+                  <td><code>input: "ligand_only.cif"</code>, <code>center_option=motif</code></td>
+                  <td>Generated by <code>scripts/prepare_spindr_ligand_binder.py</code></td>
+                </tr>
+                <tr>
+                  <td>Structure Prediction (CSP / Conformer)</td>
+                  <td><code>"contig": "A1"</code></td>
+                  <td><code>select_fixed_atoms: false</code>, <code>select_unfixed_sequence: false</code></td>
+                  <td><code>omat24_rattled_300_structure_prediction_500.json</code></td>
+                </tr>
+                <tr>
+                  <td>Clean-Endpoint MLIP (E &amp; F)</td>
+                  <td><code>"contig": "A1"</code></td>
+                  <td><code>select_fixed_atoms: true</code>, <code>select_unfixed_sequence: false</code> (or <code>extra.atomistic_property_task: "mlip"</code>)</td>
+                  <td><code>omol25_geom_orca6_energy_force_prediction_500.json</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="api-subhead" id="force-conditioning-guide">Force Conditioning &amp; Force-Only Classifier-Free Guidance</h3>
+          <p>
+            Zatom-2 conditions generation on the log-transformed system mean force norm $s_F = \log_{10}(\varepsilon + \frac{1}{L}\sum_\ell \|\mathbf{F}_\ell\|_2)$ (or paired RMS/p95 force statistics). Enabling <code>classifier_free_guidance=force_only</code> sets <code>cfg_feature_mode="force_only"</code> on <code>Zatom2</code>, which zeroes only <code>FORCE_CONDITIONING_CFG_FEATURES</code> (<code>mean_force_norm</code>, <code>has_mean_force_norm</code>, <code>force_rms_p95</code>, <code>has_force_rms_p95</code>) in the reference CFG branch while preserving task, graph, charge, spin, and motif conditioning identically between conditional and reference passes.
+          </p>
+
+          <h3 class="api-subhead" id="mlip-guide">MLIP Energy &amp; Force Reconstruction &amp; Anti-Leakage Contract</h3>
+          <div class="admonition is-important">
+            <div class="admonition-title">Important &middot; Anti-Leakage Gate</div>
+            <p>
+              <code>Zatom2.predict_properties()</code> always zeroes force-statistic conditioning before evaluating the shared backbone at clean flow-matching time $t=1$. Likewise, during generative sampling, automatic property attachment to <code>Zatom2Output.metadata["atomistic_properties"]</code> is deliberately skipped whenever <code>has_mean_force_norm</code> or <code>has_force_rms_p95</code> is active. For OMol25 systems, integer <code>total_charge</code> and positive integer <code>spin_multiplicity</code> are strictly validated before reconstructing total energy in eV.
+            </p>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             SECTION 3: zatom2.model
+             ================================================================ -->
+        <section class="api-section" id="zatom2-model">
+          <span class="section-kicker">Core Architecture</span>
+          <h2><code>zatom2.model</code></h2>
+          <p>
+            Exports <code>Zatom2</code>, <code>Zatom2DiffusionModule</code>, and <code>RFD3DiffusionModule</code> from <code>zatom2.model</code> (<code>__all__ = ["Zatom2", "RFD3DiffusionModule", "Zatom2DiffusionModule"]</code>).
+          </p>
+
+          <!-- CLASS: Zatom2 -->
+          <article class="api-object" id="api-zatom2-model-Zatom2" data-api-symbol="zatom2.model.Zatom2" data-api-short="Zatom2" data-api-kind="class" data-api-summary="Top-level multiscale atomistic generative and MLIP foundation model wrapping token initializer, diffusion module, and conditional sampler.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">zatom2.model.</span><span class="sig-name">Zatom2</span><span class="sig-params">(*, c_s: int, c_z: int, c_atom: int, c_atompair: int | None = None, token_initializer: DictConfig | dict, diffusion_module: DictConfig | dict, inference_sampler: DictConfig | dict, **_)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zatom2/src/zatom2/model/Zatom2.py#L24" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-zatom2-model-Zatom2" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Top-level <code>nn.Module</code> unifying <code>atom1</code> (molecules, periodic materials) and <code>atom14</code> (proteins) generative flow matching, structure prediction, and clean-endpoint MLIP energy/force prediction. Wraps a Hydra-instantiated <code>token_initializer</code> (<code>ZatomInitializer</code>), <code>diffusion_module</code> (<code>Zatom2DiffusionModule</code>), and <code>ZatomConditionalDiffusionSampler</code>. Reads <code>ZATOM2_LOW_MEMORY_MODE=1</code> to toggle chunked pairwise embeddings.
+              </p>
+
+              <div class="field-group">
+                <div class="field-heading">Parameters</div>
+                <dl class="param-list">
+                  <div class="param-item"><dt class="param-name">c_s <span class="param-type">int</span></dt><dd class="param-desc">Token/sequence-level representation width (<code>768</code> in Zatom-2-S / Base / Large).</dd></div>
+                  <div class="param-item"><dt class="param-name">c_z <span class="param-type">int</span></dt><dd class="param-desc">Token pairwise representation width (<code>256</code>).</dd></div>
+                  <div class="param-item"><dt class="param-name">c_atom <span class="param-type">int</span></dt><dd class="param-desc">Atom-level representation width (<code>128</code>).</dd></div>
+                  <div class="param-item"><dt class="param-name">c_atompair <span class="param-type">int | None = None</span></dt><dd class="param-desc">Optional atom-pair embedding dimension (unused by default <code>ZatomInitializer</code>).</dd></div>
+                  <div class="param-item"><dt class="param-name">token_initializer <span class="param-type">DictConfig | dict</span></dt><dd class="param-desc">Hydra config for <code>nucleus.model.layers.encoders.ZatomInitializer</code>.</dd></div>
+                  <div class="param-item"><dt class="param-name">diffusion_module <span class="param-type">DictConfig | dict</span></dt><dd class="param-desc">Hydra config for <code>zatom2.model.Zatom2DiffusionModule</code>.</dd></div>
+                  <div class="param-item"><dt class="param-name">inference_sampler <span class="param-type">DictConfig | dict</span></dt><dd class="param-desc">Sampler config dict forwarded to <code>ZatomConditionalDiffusionSampler</code>, including <code>use_classifier_free_guidance</code>, <code>cfg_scale</code>, <code>cfg_feature_mode</code> (<code>"configured"</code> or <code>"force_only"</code>), and <code>cfg_features</code>.</dd></div>
+                </dl>
+              </div>
+
+              <div class="method-list">
+                <!-- METHOD: Zatom2.predict_properties -->
+                <div class="api-method" id="api-zatom2-model-Zatom2-predict_properties" data-api-symbol="zatom2.model.Zatom2.predict_properties" data-api-kind="method" data-api-summary="Predict physical energy (eV) and per-atom forces (eV/A) in a single clean-endpoint t=1 pass.">
+                  <div class="api-sig-bar">
+                    <div class="api-sig-main">
+                      <span class="api-kind kind-method">method</span><span class="sig-name">predict_properties</span><span class="sig-params">(self, input: dict, *, atom_types: Literal['known', 'masked'] = 'known', return_embeddings: bool = False, allow_missing_elemental_references: bool = False)</span> <span class="sig-ret">-&gt; dict</span>
+                    </div>
+                    <div class="api-sig-actions">
+                      <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zatom2/src/zatom2/model/Zatom2.py#L551" target="_blank" rel="noopener noreferrer">[source]</a>
+                      <button type="button" class="sig-anchor-btn" data-anchor-id="api-zatom2-model-Zatom2-predict_properties" title="Copy permalink">#</button>
+                    </div>
+                  </div>
+                  <div class="api-body">
+                    <p>
+                      Executes one <code>@torch.no_grad()</code> clean-endpoint ($t=1$, <code>n_recycle=1</code>) evaluation bypassing the generative sampler, stripping force-statistic conditioning, and decoding physical energies and forces. Temporarily switches the module to <code>eval()</code> and restores prior training state on exit.
+                    </p>
+                    <dl class="param-list">
+                      <div class="param-item"><dt class="param-name">input <span class="param-type">dict</span></dt><dd class="param-desc">Network input dict containing <code>f</code> and clean coordinates under <code>X_clean_L</code>, <code>X_noisy_L</code>, <code>X_L</code>, or <code>coord_atom_lvl_to_be_noised</code> with shape <code>[L, 3]</code> or <code>[D, L, 3]</code>.</dd></div>
+                      <div class="param-item"><dt class="param-name">atom_types <span class="param-type">'known' | 'masked'</span></dt><dd class="param-desc"><code>'known'</code> validates exact <code>f["ref_element"]</code>; <code>'masked'</code> zeroes element/bond inputs and uses soft predicted elemental counts.</dd></div>
+                      <div class="param-item"><dt class="param-name">return_embeddings <span class="param-type">bool = False</span></dt><dd class="param-desc">When <code>True</code>, appends final <code>Q_sys</code>, <code>Q_I</code>, and <code>Q_L</code> latent tensors to the returned dict.</dd></div>
+                      <div class="param-item"><dt class="param-name">allow_missing_elemental_references <span class="param-type">bool = False</span></dt><dd class="param-desc">When <code>True</code>, systems with unsupported elements still return valid <code>forces_L</code> while marking <code>energy_B = NaN</code> and <code>energy_reconstruction_valid_B = False</code>.</dd></div>
+                      <div class="param-item"><dt class="param-name">Returns <span class="param-type">dict[str, Tensor]</span></dt><dd class="param-desc">Contains <code>energy_B</code> (eV), <code>forces_L</code> (eV/&Aring;), <code>normalized_energy_B</code>, <code>normalized_forces_L</code>, <code>energy_reconstruction_valid_B</code>, <code>residual_energy_per_atom_B</code>, <code>elemental_reference_energy_B</code>, plus <code>atom_type_logits_I</code>/<code>atom_type_indices_I</code> in masked mode. Leading view axis <code>D=1</code> is squeezed.</dd></div>
+                    </dl>
+                  </div>
+                </div>
+
+                <!-- METHOD: Zatom2.forward -->
+                <div class="api-method" id="api-zatom2-model-Zatom2-forward" data-api-symbol="zatom2.model.Zatom2.forward" data-api-kind="method" data-api-summary="Single denoising step during training, full diffusion/flow rollout during eval, or EMA-safe clean-endpoint MLIP dispatch.">
+                  <div class="api-sig-bar">
+                    <div class="api-sig-main">
+                      <span class="api-kind kind-method">method</span><span class="sig-name">forward</span><span class="sig-params">(self, input: dict, coord_atom_lvl_to_be_noised: torch.Tensor = None, n_cycle=None, property_prediction_atom_types: Literal['known', 'masked'] | None = None, allow_missing_property_elemental_references: bool = False, **_)</span> <span class="sig-ret">-&gt; dict</span>
+                    </div>
+                    <div class="api-sig-actions">
+                      <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zatom2/src/zatom2/model/Zatom2.py#L668" target="_blank" rel="noopener noreferrer">[source]</a>
+                      <button type="button" class="sig-anchor-btn" data-anchor-id="api-zatom2-model-Zatom2-forward" title="Copy permalink">#</button>
+                    </div>
+                  </div>
+                  <div class="api-body">
+                    <p>
+                      Dispatches three modes: (1) if <code>property_prediction_atom_types</code> is set, calls <code>predict_properties()</code> directly while preserving Lightning/Foundry EMA shadow-model dispatch; (2) in <code>self.training</code> mode, runs one denoising step with optional self-embedding guidance; (3) in <code>eval()</code> mode, runs a full multi-step rollout via <code>self.inference_sampler.sample_diffusion_like_af3()</code> (with optional CFG) and attaches physical properties when force conditioning is inactive.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- CLASS: Zatom2DiffusionModule -->
+          <article class="api-object" id="api-zatom2-model-Zatom2DiffusionModule" data-api-symbol="zatom2.model.Zatom2DiffusionModule" data-api-short="Zatom2DiffusionModule" data-api-kind="class" data-api-summary="Multiscale U-shaped atom-token-atom Diffusion Transformer denoiser with coordinate, sequence, atom-type, fractional, lattice, MLIP energy/force, and latent equivariance heads.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">zatom2.model.</span><span class="sig-name">Zatom2DiffusionModule</span><span class="sig-params">(*, c_atom: int, c_s: int, c_t_embed: int, n_token_head: int, sigma_data: float, f_pred: Literal['edm', 'flow_matching', 'unconditioned', 'noise_pred'], n_token_attn_seq_neighbours: int, n_token_attn_keys: int, n_atom_attn_seq_neighbours: int, n_atom_attn_keys: int, n_recycle: int | None, atom_encoder: dict, token_trunk: dict, atom_decoder: dict, downcast: dict, upcast: dict, use_local_token_attention: bool = False, self_embedding_guidance_enabled: bool = False, atomistic_property_head: Mapping | None = None, activation_scale_diagnostics: bool = False, token_head_architecture: Literal['linear', 'adaln_zero'] = 'linear', **_)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zatom2/src/zatom2/model/Zatom2_diffusion_module.py#L39" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-zatom2-model-Zatom2DiffusionModule" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Shared U-shaped multiscale denoiser operating across sparse batches of molecules, periodic materials, and proteins. Encodes atom features via <code>LocalAtomTransformer</code>, downcasts to tokens via residual cross-attention, processes global token context in an $N$-block <code>DiffusionTransformer</code> trunk (9 / 18 / 36 blocks for S / Base / L), upcasts back to atoms, and emits all generative and MLIP heads.
+              </p>
+
+              <div class="field-group">
+                <div class="field-heading">Key Output Dictionary Keys (<code>forward</code>)</div>
+                <dl class="param-list">
+                  <div class="param-item"><dt class="param-name">X_L, V_L <span class="param-type">Tensor [D, L, 3]</span></dt><dd class="param-desc">Predicted clean Cartesian coordinates <code>X_L</code> and (for <code>f_pred="flow_matching"</code>) predicted velocity <code>V_L</code>.</dd></div>
+                  <div class="param-item"><dt class="param-name">sequence_logits_I, sequence_indices_I <span class="param-type">Tensor [D, I, ...]</span></dt><dd class="param-desc">Protein/polymer residue logits and argmax token indices.</dd></div>
+                  <div class="param-item"><dt class="param-name">atom_type_logits_I, atom_type_indices_I <span class="param-type">Tensor [D, I, ...]</span></dt><dd class="param-desc">Atomic-number logits and decoded indices for atomized molecule/material tokens.</dd></div>
+                  <div class="param-item"><dt class="param-name">fractional_coord_L, lattice_lengths_B, lattice_angles_B <span class="param-type">Tensor</span></dt><dd class="param-desc">Periodic crystal fractional coordinates <code>[D, L, 3]</code>, normalized lattice lengths <code>[D, B, 3]</code>, and radian angles <code>[D, B, 3]</code>.</dd></div>
+                  <div class="param-item"><dt class="param-name">normalized_energy_B, normalized_forces_L <span class="param-type">Tensor (optional)</span></dt><dd class="param-desc">Standardized residual energy per atom <code>[D, B]</code> and standardized per-atom forces <code>[D, L, 3]</code> when <code>atomistic_property_head.enabled=True</code>.</dd></div>
+                  <div class="param-item"><dt class="param-name">latent_equivariance_prediction_B, latent_equivariance_target_B <span class="param-type">Tensor (optional)</span></dt><dd class="param-desc">Rotated clean-view latent alignment tensors for $\mathcal{L}_{\mathrm{eq}}$ when <code>latent_equivariance.enabled=True</code>.</dd></div>
+                </dl>
+              </div>
+
+              <div class="method-list">
+                <div class="api-method" id="api-zatom2-model-Zatom2DiffusionModule-reconstruct_atomistic_properties" data-api-symbol="zatom2.model.Zatom2DiffusionModule.reconstruct_atomistic_properties" data-api-kind="method" data-api-summary="Decode standardized energy and force predictions into physical eV and eV/Angstrom using domain statistics and elemental references.">
+                  <div class="api-sig-bar">
+                    <div class="api-sig-main">
+                      <span class="api-kind kind-method">method</span><span class="sig-name">reconstruct_atomistic_properties</span><span class="sig-params">(self, outputs: dict, f: dict, *, atom_types: Literal['known', 'masked'] = 'known', allow_missing_elemental_references: bool = False)</span> <span class="sig-ret">-&gt; dict[str, torch.Tensor]</span>
+                    </div>
+                    <div class="api-sig-actions">
+                      <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zatom2/src/zatom2/model/Zatom2_diffusion_module.py#L398" target="_blank" rel="noopener noreferrer">[source]</a>
+                      <button type="button" class="sig-anchor-btn" data-anchor-id="api-zatom2-model-Zatom2DiffusionModule-reconstruct_atomistic_properties" title="Copy permalink">#</button>
+                    </div>
+                  </div>
+                  <div class="api-body">
+                    <p>
+                      Converts <code>normalized_energy_B</code> and <code>normalized_forces_L</code> into physical units in float64 (float32 fallback on MPS) by scaling by registered per-domain buffers (<code>0=omol25</code>, <code>1=omat24</code>) and adding elemental reference energies. Returns <code>energy_B</code>, <code>forces_L</code>, <code>energy_reconstruction_valid_B</code>, <code>residual_energy_per_atom_B</code>, and <code>elemental_reference_energy_B</code>.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- CLASS: RFD3DiffusionModule -->
+          <article class="api-object" id="api-zatom2-model-RFD3DiffusionModule" data-api-symbol="zatom2.model.RFD3DiffusionModule" data-api-short="RFD3DiffusionModule" data-api-kind="class" data-api-summary="RFdiffusion3-compatible baseline diffusion module supporting recycling, flow matching/EDM scaling, and self-embedding guidance.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">zatom2.model.</span><span class="sig-name">RFD3DiffusionModule</span><span class="sig-params">(*, c_atom, c_atompair, c_token, c_s, c_z, c_t_embed, sigma_data, f_pred, n_attn_seq_neighbours, n_attn_keys, n_recycle, atom_attention_encoder, diffusion_token_encoder, diffusion_transformer, atom_attention_decoder, downcast, use_local_token_attention=True, attn_backend='manual', **_)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zatom2/src/zatom2/model/RFD3_diffusion_module.py#L33" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-zatom2-model-RFD3DiffusionModule" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                RFdiffusion3-style diffusion baseline configured via <code>model=rfd3_base</code>. Provides <code>scale_positions_in</code>, <code>scale_positions_out</code>, <code>forward_with_recycle</code>, and <code>forward_with_self_embedding_guidance</code> for controlled architectural comparisons.
+              </p>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================================================
+             SECTION 4: zatom2.run_inference & zatom2.inference_batching
+             ================================================================ -->
+        <section class="api-section" id="zatom2-inference">
+          <span class="section-kicker">Inference Engine</span>
+          <h2><code>zatom2.run_inference</code> &amp; <code>zatom2.inference_batching</code></h2>
+          <p>
+            High-level checkpoint-backed inference orchestration, multi-input packed batching, bond-sidecar attachment, periodic CIF serialization, and RDKit molecule aggregation.
+          </p>
+
+          <!-- CLASS: Zatom2InferenceEngine -->
+          <article class="api-object" id="api-zatom2-run_inference-Zatom2InferenceEngine" data-api-symbol="zatom2.run_inference.Zatom2InferenceEngine" data-api-short="Zatom2InferenceEngine" data-api-kind="class" data-api-summary="Checkpoint-backed inference engine supporting molecules, periodic materials, proteins, SPINDR binders, MLIP prediction, packed batching, and trajectory export.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">zatom2.run_inference.</span><span class="sig-name">Zatom2InferenceEngine</span><span class="sig-params">(transform_overrides=None, bond_sidecar_path: str | PathLike | None = None, material_coordinate_output_source=None, wrap_material_euclidean_coordinates=None, use_ema_weights=True, save_molecules=False, save_cifs=True, inference_batch_size: int = 1, inference_num_workers: int = 0, inference_prefetch_factor: int = 2, property_statistics_path: str | PathLike | None = None, **kwargs)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zatom2/src/zatom2/run_inference.py#L392" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-zatom2-run_inference-Zatom2InferenceEngine" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Subclass of <code>RFD3InferenceEngine</code> (backed by <code>nucleus.inference_engines.base.BaseInferenceEngine</code>). Automatically installs molecule/material contig parsing support, relocates bundled <code>atomistic_property_statistics.v1.json</code> for released checkpoints, constructs fallback transforms when a checkpoint has no validation config, supports packed multi-example GPU batching, and optionally exports valid RDKit molecules to <code>&lt;out_dir&gt;/&lt;name&gt;_molecules.pkl</code> across DDP ranks.
+              </p>
+
+              <div class="field-group">
+                <div class="field-heading">Parameters</div>
+                <dl class="param-list">
+                  <div class="param-item"><dt class="param-name">ckpt_path <span class="param-type">str | PathLike (via **kwargs)</span></dt><dd class="param-desc">Registered checkpoint name (e.g. <code>"zatom2"</code>) or local <code>.ckpt</code> path.</dd></div>
+                  <div class="param-item"><dt class="param-name">transform_overrides <span class="param-type">dict | None = None</span></dt><dd class="param-desc">Overrides merged into the checkpoint-derived inference transform (e.g. <code>{"remove_hydrogens": False}</code>).</dd></div>
+                  <div class="param-item"><dt class="param-name">bond_sidecar_path <span class="param-type">str | PathLike | None</span></dt><dd class="param-desc">Optional LMDB path storing precomputed Open Babel covalent bond graphs keyed by <code>specification.example_id</code>.</dd></div>
+                  <div class="param-item"><dt class="param-name">material_coordinate_output_source <span class="param-type">'fractional' | 'euclidean' | None</span></dt><dd class="param-desc">Selects whether periodic crystal coordinates are written from the fractional head (default) or Euclidean head.</dd></div>
+                  <div class="param-item"><dt class="param-name">wrap_material_euclidean_coordinates <span class="param-type">bool | None</span></dt><dd class="param-desc">Wraps Euclidean crystal coordinates back into the predicted unit cell.</dd></div>
+                  <div class="param-item"><dt class="param-name">use_ema_weights <span class="param-type">bool = True</span></dt><dd class="param-desc">Uses EMA shadow weights by default; set <code>False</code> to copy live weights into the EMA shadow for inference.</dd></div>
+                  <div class="param-item"><dt class="param-name">save_molecules <span class="param-type">bool = False</span></dt><dd class="param-desc">Collects RDKit-valid round-trippable molecules across all ranks and writes an atomic pickle on rank 0.</dd></div>
+                  <div class="param-item"><dt class="param-name">save_cifs <span class="param-type">bool = True</span></dt><dd class="param-desc">Writes <code>.cif.gz</code> output structures (set <code>False</code> for JSON-only MLIP sweeps).</dd></div>
+                  <div class="param-item"><dt class="param-name">inference_batch_size <span class="param-type">int = 1</span></dt><dd class="param-desc">Number of independent input specifications packed per GPU forward pass (distinct from <code>diffusion_batch_size</code> replicas per input).</dd></div>
+                  <div class="param-item"><dt class="param-name">inference_num_workers <span class="param-type">int = 0</span></dt><dd class="param-desc">CPU preprocessing workers per GPU (spawn context when <code>&gt; 0</code>) with <code>inference_prefetch_factor</code>.</dd></div>
+                  <div class="param-item"><dt class="param-name">property_statistics_path <span class="param-type">str | PathLike | None</span></dt><dd class="param-desc">Optional override for the checkpoint's versioned property normalization JSON.</dd></div>
+                </dl>
+              </div>
+
+              <div class="method-list">
+                <div class="api-method" id="api-zatom2-run_inference-Zatom2InferenceEngine-run" data-api-symbol="zatom2.run_inference.Zatom2InferenceEngine.run" data-api-kind="method" data-api-summary="Run inference on a JSON manifest, AtomArray, or DesignInputSpecification and return or persist Zatom2Output objects.">
+                  <div class="api-sig-bar">
+                    <div class="api-sig-main">
+                      <span class="api-kind kind-method">method</span><span class="sig-name">run</span><span class="sig-params">(self, *, inputs: str | PathLike | AtomArray | DesignInputSpecification, n_batches: int | None = None, out_dir: str | PathLike | None = None)</span> <span class="sig-ret">-&gt; dict[str, list[Zatom2Output]] | None</span>
+                    </div>
+                    <div class="api-sig-actions">
+                      <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zatom2/src/zatom2/run_inference.py#L607" target="_blank" rel="noopener noreferrer">[source]</a>
+                      <button type="button" class="sig-anchor-btn" data-anchor-id="api-zatom2-run_inference-Zatom2InferenceEngine-run" title="Copy permalink">#</button>
+                    </div>
+                  </div>
+                  <div class="api-body">
+                    <p>
+                      Resets molecule collection, executes single- or multi-input inference, writes structures/metadata when <code>out_dir</code> is provided (or returns <code>{example_id: [Zatom2Output, ...]}</code> in memory when <code>out_dir=None</code>), and writes the aggregate molecule pickle if <code>save_molecules=True</code>. Call <code>engine.initialize()</code> prior to <code>run()</code> (or let <code>run()</code> auto-initialize on first call via <code>BaseInferenceEngine</code>).
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- CLASS: Zatom2Output -->
+          <article class="api-object" id="api-zatom2-run_inference-Zatom2Output" data-api-symbol="zatom2.run_inference.Zatom2Output" data-api-short="Zatom2Output" data-api-kind="dataclass" data-api-summary="Inference output container holding generated Biotite AtomArray, metadata dict, optional trajectory stacks, and periodic CIF serializer.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">dataclass</span><span class="sig-mod">zatom2.run_inference.</span><span class="sig-name">Zatom2Output</span><span class="sig-params">(example_id, atom_array, metadata=..., denoised_trajectory_stack=None, noisy_trajectory_stack=None, save_molecules: bool = False, save_cifs: bool = True)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zatom2/src/zatom2/run_inference.py#L258" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-zatom2-run_inference-Zatom2Output" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Extends <code>RFD3Output</code> to serialize periodic crystal <code>_cell.*</code> categories and fractional coordinates (<code>fract_x</code>, <code>fract_y</code>, <code>fract_z</code>) into gzipped mmCIF files via <code>dump(out_dir, verbose=True)</code>, alongside <code>&lt;example_id&gt;.json</code> metadata (containing <code>atomistic_properties</code> when active) and optional <code>_denoised_model_</code> / <code>_noisy_model_</code> trajectory stacks.
+              </p>
+            </div>
+          </article>
+
+          <!-- FUNCTIONS: build_inference_engine & run_inference -->
+          <article class="api-object" id="api-zatom2-run_inference-build_inference_engine" data-api-symbol="zatom2.run_inference.build_inference_engine" data-api-short="build_inference_engine" data-api-kind="function" data-api-summary="Construct a Zatom2InferenceEngine from a resolved Hydra DictConfig.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-function">function</span><span class="sig-mod">zatom2.run_inference.</span><span class="sig-name">build_inference_engine</span><span class="sig-params">(cfg: DictConfig)</span> <span class="sig-ret">-&gt; Zatom2InferenceEngine</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zatom2/src/zatom2/run_inference.py#L904" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-zatom2-run_inference-build_inference_engine" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Shared factory used by <code>zatom2 design</code>, <code>zatom2 evaluate-mlip</code>, <code>zatom2 evaluate-generation</code>, and SPINDR evaluation scripts. Validates <code>RFD3InferenceConfig</code> fields while extracting Zatom-2-specific options (<code>transform_overrides</code>, <code>bond_sidecar_path</code>, <code>property_statistics_path</code>, material coordinate flags, <code>use_ema_weights</code>, <code>save_molecules</code>, <code>save_cifs</code>, and batching parameters).
+              </p>
+            </div>
+          </article>
+
+          <article class="api-object" id="api-zatom2-run_inference-run_inference" data-api-symbol="zatom2.run_inference.run_inference" data-api-short="run_inference" data-api-kind="function" data-api-summary="Hydra entrypoint that builds Zatom2InferenceEngine and runs inference on cfg.inputs.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-function">function</span><span class="sig-mod">zatom2.run_inference.</span><span class="sig-name">run_inference</span><span class="sig-params">(cfg: DictConfig)</span> <span class="sig-ret">-&gt; None</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zatom2/src/zatom2/run_inference.py#L894" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-zatom2-run_inference-run_inference" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Decorated with <code>@hydra.main(config_name="inference", version_base="1.3")</code>. Builds a <code>Zatom2InferenceEngine</code> via <code>build_inference_engine(cfg)</code> and invokes <code>engine.run(inputs=..., n_batches=..., out_dir=...)</code>.
+              </p>
+            </div>
+          </article>
+
+          <!-- CLASSES: BondSidecarPipeline & Float64ToFloat32Pipeline -->
+          <article class="api-object" id="api-zatom2-run_inference-BondSidecarPipeline" data-api-symbol="zatom2.run_inference.BondSidecarPipeline" data-api-short="BondSidecarPipeline" data-api-kind="class" data-api-summary="Inference pipeline wrappers for LMDB bond-graph attachment and float64-to-float32 tensor casting.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">zatom2.run_inference.</span><span class="sig-name">BondSidecarPipeline</span><span class="sig-params">(pipeline, *, bond_sidecar_path: str | Path)</span>
+                <br>
+                <span class="api-kind kind-class">class</span><span class="sig-mod">zatom2.run_inference.</span><span class="sig-name">Float64ToFloat32Pipeline</span><span class="sig-params">(pipeline)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zatom2/src/zatom2/run_inference.py#L324" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-zatom2-run_inference-BondSidecarPipeline" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Callable pipeline wrappers automatically applied by <code>Zatom2InferenceEngine._wrap_pipeline()</code>: <code>BondSidecarPipeline</code> attaches validated Open Babel bond graphs from an LMDB sidecar (setting <code>data["has_disconnected_fragments"]</code>) prior to validation transforms; <code>Float64ToFloat32Pipeline</code> casts float64 tensors to float32 before GPU transfer.
+              </p>
+            </div>
+          </article>
+
+          <!-- MODULE: zatom2.inference_batching -->
+          <article class="api-object" id="api-zatom2-inference_batching" data-api-symbol="zatom2.inference_batching.build_inference_loader" data-api-short="inference_batching" data-api-kind="function" data-api-summary="Parallel packed inference helpers: build_inference_loader, batching_fallback_reason, and split_prediction_outputs.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-function">function</span><span class="sig-mod">zatom2.inference_batching.</span><span class="sig-name">build_inference_loader</span><span class="sig-params">(specs, *, pipeline, rank: int, world_size: int, batch_size: int, num_workers: int, prefetch_factor: int, seed: int | None)</span>
+                <br>
+                <span class="api-kind kind-function">function</span><span class="sig-mod">zatom2.inference_batching.</span><span class="sig-name">batching_fallback_reason</span><span class="sig-params">(examples)</span> <span class="sig-ret">-&gt; str | None</span>
+                <br>
+                <span class="api-kind kind-function">function</span><span class="sig-mod">zatom2.inference_batching.</span><span class="sig-name">split_prediction_outputs</span><span class="sig-params">(network_output, examples)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zatom2/src/zatom2/inference_batching.py#L25" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-zatom2-inference_batching" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Enables packed multi-example GPU rollouts without adding diffusion replicas or DistributedSampler padding duplicates. <code>batching_fallback_reason()</code> transparently falls back to serial single-example execution when a batch contains clean-endpoint MLIP tasks, partial diffusion schedules, unindexed motif atoms, heterogeneous conditioning keys, or mixed property reconstruction modes. <code>split_prediction_outputs()</code> unpacks <code>[D, L/I/B, ...]</code> tensors on CPU back into per-example dicts.
+              </p>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================================================
+             SECTION 5: zatom2 EVALUATION MODULES
+             ================================================================ -->
+        <section class="api-section" id="zatom2-evaluation">
+          <span class="section-kicker">Benchmarks &amp; Scoring</span>
+          <h2><code>zatom2</code> Evaluation Modules</h2>
+          <p>
+            Restartable, contract-verified Python evaluators backing the paper's Tables 1, 2, 9, 10, 20, and 21–23.
+          </p>
+
+          <!-- MLIP Evaluation -->
+          <article class="api-object" id="api-zatom2-mlip_evaluation-run_mlip_evaluation" data-api-symbol="zatom2.mlip_evaluation.run_mlip_evaluation" data-api-short="mlip_evaluation" data-api-kind="function" data-api-summary="Distributed, restartable ASE-LMDB MLIP energy and force evaluation with exact sufficient-statistics aggregation.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-function">function</span><span class="sig-mod">zatom2.mlip_evaluation.</span><span class="sig-name">run_mlip_evaluation</span><span class="sig-params">(cfg: DictConfig)</span> <span class="sig-ret">-&gt; None</span>
+                <br>
+                <span class="api-kind kind-function">function</span><span class="sig-mod">zatom2.mlip_evaluation.</span><span class="sig-name">aggregate_prediction_parts</span><span class="sig-params">(prediction_dir: Path)</span> <span class="sig-ret">-&gt; dict[str, dict[str, int | float | None]]</span>
+                <br>
+                <span class="api-kind kind-function">function</span><span class="sig-mod">zatom2.mlip_evaluation.</span><span class="sig-name">resolve_aselmdb_paths</span><span class="sig-params">(path: str | os.PathLike)</span> <span class="sig-ret">-&gt; list[Path]</span>
+                <br>
+                <span class="api-kind kind-class">class</span><span class="sig-mod">zatom2.mlip_evaluation.</span><span class="sig-name">MetricSums</span><span class="sig-params">()</span> &mdash; <code>update(row)</code>, <code>merge(other)</code>, <code>finalize()</code>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zatom2/src/zatom2/mlip_evaluation.py#L77" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-zatom2-mlip_evaluation-run_mlip_evaluation" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Streams labeled OMol25 and OMat24 validation ASE-LMDB shards across distributed GPU ranks, invokes clean-endpoint <code>Zatom2.forward(..., property_prediction_atom_types="known")</code>, persists rank-local Parquet parts (resumable via <code>evaluation.resume=true</code>), and aggregates exact energy MAE (meV &amp; meV/atom) and force MAE / RMSE / cosine alignment (meV/&Aring; &amp; eV/&Aring;) via additive <code>MetricSums</code>.
+              </p>
+            </div>
+          </article>
+
+          <!-- Generation Evaluation -->
+          <article class="api-object" id="api-zatom2-generation_evaluation-run_generation_evaluation" data-api-symbol="zatom2.generation_evaluation.run_generation_evaluation" data-api-short="generation_evaluation" data-api-kind="function" data-api-summary="End-to-end 1,000-sample OMol25/OMat24 sampling and scoring (RDKit, PoseBusters, AFD, UMA-S-1p2, force consistency AUROC/MAE).">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-function">function</span><span class="sig-mod">zatom2.generation_evaluation.</span><span class="sig-name">run_generation_evaluation</span><span class="sig-params">(cfg: DictConfig)</span> <span class="sig-ret">-&gt; dict[str, Any]</span>
+                <br>
+                <span class="api-kind kind-function">function</span><span class="sig-mod">zatom2.generation_evaluation.</span><span class="sig-name">compute_force_consistency_metrics</span><span class="sig-params">(targets: Sequence[float], predictions: Sequence[float], *, cutoff: float = 1.0, auroc_cutoffs: Sequence[float] | None = (0.5, 0.75, 1.0))</span> <span class="sig-ret">-&gt; dict[str, Any]</span>
+                <br>
+                <span class="api-kind kind-class">dataclass</span><span class="sig-mod">zatom2.generation_evaluation.</span><span class="sig-name">GeneratedSample</span><span class="sig-params">(...)</span> &mdash; <code>atom_array()</code>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zatom2/src/zatom2/generation_evaluation.py#L295" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-zatom2-generation_evaluation-run_generation_evaluation" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Generates or reloads (<code>evaluation.reuse_saved_samples=true</code>) 1,000 unconditional or 500 structure-prediction samples for OMol25 or OMat24, writes CIF/metadata manifests under <code>out_dir/samples/</code>, and evaluates RDKit/crystal validity, uniqueness, fingerprint novelty, Atomistic Fr&eacute;chet Distance (AFD), UMA-S-1p2 forces, and conditioned-vs-UMA force consistency MAE/AUROC.
+              </p>
+            </div>
+          </article>
+
+          <!-- Table 2 QM9 + MP20 Evaluation -->
+          <article class="api-object" id="api-zatom2-table2_evaluation-run_table2_evaluation" data-api-symbol="zatom2.table2_evaluation.run_table2_evaluation" data-api-short="table2_evaluation" data-api-kind="function" data-api-summary="Staged, resumable Table 2 QM9 (10,000 samples) and MP20 (2,500 samples, LeMat-GenBench) benchmark protocol.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-function">function</span><span class="sig-mod">zatom2.table2_evaluation.</span><span class="sig-name">run_table2_evaluation</span><span class="sig-params">(cfg: DictConfig)</span> <span class="sig-ret">-&gt; dict[str, Any]</span>
+                <br>
+                <span class="api-kind kind-function">function</span><span class="sig-mod">zatom2.table2_evaluation.</span><span class="sig-name">prepare_protocol</span><span class="sig-params">(cfg: DictConfig)</span> &middot; <span class="sig-name">load_protocol</span><span class="sig-params">(cfg)</span> &middot; <span class="sig-name">sample_checkpoint</span><span class="sig-params">(cfg, manifest, paths)</span> &middot; <span class="sig-name">score_qm9</span><span class="sig-params">(...)</span> &middot; <span class="sig-name">score_mp20</span><span class="sig-params">(...)</span> &middot; <span class="sig-name">write_report</span><span class="sig-params">(cfg)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zatom2/src/zatom2/table2_evaluation.py#L2952" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-zatom2-table2_evaluation-run_table2_evaluation" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Executes the canonical Table 2 joint QM9+MP20 benchmark (100-step unguided sampler, <code>gamma_0=0.8</code>, <code>diffusion_batch_size=8</code>): prepares deterministic atom-count manifests (<code>sample_node_counts</code>, <code>build_input_manifest</code>), commits hash-verified sample groups, scores 10,000 QM9 molecules via the 9 Zatom-1 Table 2 metrics, runs pinned LeMat-GenBench (MACE + ORB + UMA hull) on 2,500 MP20 crystals, and writes unified reports.
+              </p>
+            </div>
+          </article>
+
+          <article class="api-object" id="api-zatom2-table2_resume" data-api-symbol="zatom2.table2_resume.EvaluationPaused" data-api-short="table2_resume" data-api-kind="class" data-api-summary="Wall-clock allocation locking, SHA-256 contract binding, and atomic group commitment helpers (exit code 75 on pause).">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">zatom2.table2_resume.</span><span class="sig-name">EvaluationPaused</span><span class="sig-params">(TimeoutError)</span>
+                <br>
+                <span class="api-kind kind-function">function</span><span class="sig-mod">zatom2.table2_resume.</span><span class="sig-name">evaluation_allocation</span><span class="sig-params">(output_dir: Path, seconds: float | None)</span> &middot; <span class="sig-name">bind_contract</span><span class="sig-params">(path, contract, *, resume)</span> &middot; <span class="sig-name">commit_group</span> &middot; <span class="sig-name">verify_group</span> &middot; <span class="sig-name">atomic_json</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zatom2/src/zatom2/table2_resume.py#L22" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-zatom2-table2_resume" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Guarantees single-writer file locking and cryptographic contract verification across multi-allocation HPC runs. When <code>evaluation.walltime_seconds</code> expires, raises <code>EvaluationPaused</code> (mapped to exit code <code>75</code> by <code>zatom2 evaluate-table2</code>) so subsequent invocations resume seamlessly with <code>evaluation.resume=true</code>.
+              </p>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================================================
+             SECTION 6: TRAINING & CLI ENTRYPOINTS
+             ================================================================ -->
+        <section class="api-section" id="training-cli">
+          <span class="section-kicker">Training &amp; Command Line</span>
+          <h2>Training Entrypoints &amp; Console Scripts</h2>
+
+          <article class="api-object" id="api-zatom2-train-train" data-api-symbol="zatom2.train.train" data-api-short="zatom2.train.train" data-api-kind="function" data-api-summary="Hydra training entrypoint launching Lightning Fabric, ZatomDesignTrainer, distributed dataloaders, and checkpoint resumption.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-function">function</span><span class="sig-mod">zatom2.train.</span><span class="sig-name">train</span><span class="sig-params">(cfg: DictConfig)</span> <span class="sig-ret">-&gt; None</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zatom2/src/zatom2/train.py#L26" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-zatom2-train-train" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Main Hydra training loop (<code>python -m zatom2.train experiment=&lt;name&gt;</code>). Seeds all ranks/workers, instantiates loggers, callbacks, and <code>ZatomDesignTrainer</code>, launches Lightning Fabric processes, builds the AtomWorks training dataset/sampler via <code>build_train_dataset_and_sampler()</code>, wraps the train loader in <code>TokenBudgetDataLoader</code> / <code>StatefulSampler</code> when <code>max_num_tokens</code> or checkpointing is active, handles automatic optimizer reset on model-parameter additions (<code>reset_optimizer_on_model_change</code>), and executes <code>trainer.fit()</code>.
+              </p>
+            </div>
+          </article>
+
+          <article class="api-object" id="api-cli-zatom2" data-api-symbol="zatom2.cli.design" data-api-short="zatom2 CLI" data-api-kind="cli" data-api-summary="Console script `zatom2` with subcommands: design, evaluate-mlip, evaluate-generation, evaluate-table2.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-cli">cli</span><span class="sig-name">zatom2</span> <span class="sig-params">{design | evaluate-mlip | evaluate-generation | evaluate-table2} [HYDRA_OVERRIDES...]</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zatom2/src/zatom2/cli.py#L23" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-cli-zatom2" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>Typer CLI forwarding arbitrary Hydra 1.3 key-value overrides to Zatom-2's packaged config directory:</p>
+              <dl class="param-list">
+                <div class="param-item"><dt class="param-name">zatom2 design <span class="param-type">zatom2.cli.design</span></dt><dd class="param-desc">Composes <code>inference.yaml</code> (defaulting <code>inference_engine=zatom2</code>) and invokes <code>run_inference(cfg)</code> for generation, structure prediction, binder scaffolding, or clean-endpoint MLIP.</dd></div>
+                <div class="param-item"><dt class="param-name">zatom2 evaluate-mlip <span class="param-type">zatom2.cli.evaluate_mlip</span></dt><dd class="param-desc">Composes <code>mlip_evaluation.yaml</code> and streams labeled OMol25/OMat24 ASE-LMDB validation shards.</dd></div>
+                <div class="param-item"><dt class="param-name">zatom2 evaluate-generation <span class="param-type">zatom2.cli.evaluate_generation</span></dt><dd class="param-desc">Composes <code>generation_evaluation.yaml</code> to sample &amp; score 1,000 OMol25/OMat24 structures (or 500 structure-prediction targets).</dd></div>
+                <div class="param-item"><dt class="param-name">zatom2 evaluate-table2 <span class="param-type">zatom2.cli.evaluate_table2</span></dt><dd class="param-desc">Composes <code>table2_evaluation.yaml</code> for the resumable QM9+MP20 benchmark (returns exit code <code>75</code> on walltime pause).</dd></div>
+              </dl>
+            </div>
+          </article>
+
+          <article class="api-object" id="api-cli-nucleus" data-api-symbol="nucleus_cli.download_checkpoints.install" data-api-short="nucleus CLI" data-api-kind="cli" data-api-summary="Console script `nucleus` for discovering, downloading, SHA-256 verifying, and managing registered Zatom-2 checkpoints.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-cli">cli</span><span class="sig-name">nucleus</span> <span class="sig-params">{install | list-available | list-installed | clean} [OPTIONS]</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus_cli/download_checkpoints.py#L192" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-cli-nucleus" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>Manages Hugging Face Hub checkpoint downloads with automatic SHA-256 verification against pinned revision <code>d60e4f8607dee2f885f29889345e6428cd800ed9</code>:</p>
+              <dl class="param-list">
+                <div class="param-item"><dt class="param-name">nucleus install &lt;MODELS...&gt; <span class="param-type">-d/--checkpoint-dir, -f/--force</span></dt><dd class="param-desc">Downloads one or more keys (<code>zatom2</code>, <code>base-models</code>, <code>all</code>, or any key from <a href="#checkpoint-registry"><code>REGISTERED_CHECKPOINTS</code></a>). Programmatically exposed as <code>install_model(model_name, checkpoint_dir, force=False)</code> and <code>download_checkpoint(checkpoint_info, dest, force=False)</code>.</dd></div>
+                <div class="param-item"><dt class="param-name">nucleus list-available / list-installed <span class="param-type">list_available, list_installed</span></dt><dd class="param-desc">Lists all registered checkpoints or locally installed weights with file sizes across <code>NUCLEUS_CHECKPOINT_DIRS</code>.</dd></div>
+                <div class="param-item"><dt class="param-name">nucleus clean <span class="param-type">--confirm / --no-confirm</span></dt><dd class="param-desc">Removes downloaded checkpoints from the default checkpoint directory.</dd></div>
+              </dl>
+            </div>
+          </article>
+
+          <article class="api-object" id="api-train-paper" data-api-symbol="scripts/train_paper.py" data-api-short="train_paper.py" data-api-kind="cli" data-api-summary="World-size-preserving paper training launcher that adjusts grad_accum_steps automatically to maintain exact ICLR effective batch contracts.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-cli">cli</span><span class="sig-name">python scripts/train_paper.py</span> <span class="sig-params">EXPERIMENT --devices N --nodes M [--checkpoint PATH] [--bootstrap] [--dry-run] [-- EXTRA_OVERRIDES...]</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/scripts/train_paper.py#L1" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-train-paper" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Reproduces any ICLR 2027 training configuration (<code>paper-table1-*</code>, <code>paper-table2-*</code>, <code>paper-table3-*</code>, <code>paper-table4-scope</code>, <code>paper-rebuttal-v-cont10-*</code>, <code>paper-appendix-spindr-ligand-binder</code>, <code>train-geom-drugs</code>) on arbitrary GPU counts by scaling <code>trainer.grad_accum_steps</code> so effective batch size matches the paper's 16-, 64-, or 128-GPU runs exactly. Rejects non-divisor world sizes with <code>ValueError</code>.
+              </p>
+              <div class="code-block">
+                <div class="code-block-head">
+                  <span>bash &middot; Inspect or Launch Paper Training Runs</span>
+                  <button type="button" class="code-copy-btn">Copy</button>
+                </div>
+                <pre><code><span class="tok-com"># Preview exact resolved Hydra command for SPINDR binder transfer on 4 GPUs</span>
+python scripts/train_paper.py paper-appendix-spindr-ligand-binder \
+  --devices 4 --nodes 1 --checkpoint ~/.nucleus/checkpoints/zatom2-table1-ablation-omol25-omat24-joint-properties-force-conditioned-epoch80.ckpt --dry-run
+
+<span class="tok-com"># Preview Table 9 10/1/1-restored continuation (+10 epochs from Config V)</span>
+python scripts/train_paper.py paper-rebuttal-v-cont10-mat10-1-1 \
+  --devices 8 --nodes 1 --dry-run</code></pre>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================================================
+             SECTION 7: nucleus.model
+             ================================================================ -->
+        <section class="api-section" id="nucleus-model">
+          <span class="section-kicker">Shared Model Primitives</span>
+          <h2><code>nucleus.model</code></h2>
+          <p>
+            Core linear flow-matching math, EDM sampling adapter, multiscale <code>TransformerBackbone</code>, atom/token initializers, prediction heads, and self-embedding guidance used by Zatom-2.
+          </p>
+
+          <!-- Flow Matching Functions -->
+          <article class="api-object" id="api-nucleus-model-flow_matching" data-api-symbol="nucleus.model.flow_matching.sample_time" data-api-short="flow_matching" data-api-kind="function" data-api-summary="Linear flow-matching primitives (t=0 Gaussian prior to t=1 clean data) and exact EDM noise-to-flow adapters.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-function">module</span><span class="sig-mod">nucleus.model.</span><span class="sig-name">flow_matching</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/model/flow_matching.py#L1" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-model-flow_matching" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Defines the Emyx/Zatom-2 linear transport convention where $t=0$ is the prior $\mathbf{x}_0 = \sigma_{\mathrm{data}}\boldsymbol{\epsilon}$ and $t=1$ is clean geometry $\mathbf{x}_1$ (constant <code>FLOW_MATCHING = "flow_matching"</code>).
+              </p>
+              <dl class="param-list">
+                <div class="param-item"><dt class="param-name">sample_time <span class="param-type">(batch_size, *, beta_alpha=1.9, uniform_probability=0.02, min_time=1e-3, device=None, dtype=torch.float32) -&gt; Tensor</span></dt><dd class="param-desc">Samples the mixture of $\mathrm{Beta}(\alpha, 1)$ (98%) and $\mathrm{Uniform}(0, 1)$ (2%) clamped to $[\text{min\_time}, 1-\text{min\_time}]$.</dd></div>
+                <div class="param-item"><dt class="param-name">interpolate <span class="param-type">(clean: Tensor, prior: Tensor, time: Tensor) -&gt; Tensor</span></dt><dd class="param-desc">Computes $\mathbf{x}_t = (1 - t)\mathbf{x}_0 + t\mathbf{x}_1$ with automatic trailing-dimension broadcasting.</dd></div>
+                <div class="param-item"><dt class="param-name">endpoint_from_velocity <span class="param-type">(state: Tensor, velocity: Tensor, time: Tensor) -&gt; Tensor</span></dt><dd class="param-desc">Recovers clean geometry $\widehat{\mathbf{x}}_1 = \mathbf{x}_t + (1 - t)\mathbf{v}$.</dd></div>
+                <div class="param-item"><dt class="param-name">edm_noise_to_flow_time <span class="param-type">(noise_level: Tensor, sigma_data: float) -&gt; Tensor</span></dt><dd class="param-desc">Maps EDM noise $\sigma$ to $t = \sigma_{\mathrm{data}} / (\sigma_{\mathrm{data}} + \sigma)$.</dd></div>
+                <div class="param-item"><dt class="param-name">flow_time_to_edm_noise <span class="param-type">(flow_time: Tensor, sigma_data: float) -&gt; Tensor</span></dt><dd class="param-desc">Inverse map $\sigma = \sigma_{\mathrm{data}}(1 - t) / \max(t, 10^{-12})$.</dd></div>
+                <div class="param-item"><dt class="param-name">edm_state_to_flow_state <span class="param-type">(edm_state: Tensor, flow_time: Tensor, *, fixed_atom_mask: Tensor | None = None) -&gt; Tensor</span></dt><dd class="param-desc">Maps EDM noisy state $\mathbf{y}_\sigma$ to $\mathbf{x}_t = t\mathbf{y}_\sigma$ while leaving fixed motif atoms unscaled.</dd></div>
+              </dl>
+            </div>
+          </article>
+
+          <!-- FlowMatchingEDMAdapter -->
+          <article class="api-object" id="api-nucleus-model-inference_sampler-FlowMatchingEDMAdapter" data-api-symbol="nucleus.model.inference_sampler.FlowMatchingEDMAdapter" data-api-short="FlowMatchingEDMAdapter" data-api-kind="class" data-api-summary="Adapts a Zatom2DiffusionModule flow-matching velocity network to the AF3/RFD3 EDM inference sampler.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.model.inference_sampler.</span><span class="sig-name">FlowMatchingEDMAdapter</span><span class="sig-params">(flow_module)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/model/inference_sampler.py#L19" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-model-inference_sampler-FlowMatchingEDMAdapter" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Callable adapter invoked at every reverse step of <code>ZatomConditionalDiffusionSampler</code> whenever <code>diffusion_module.f_pred == "flow_matching"</code>. Converts EDM inputs <code>(X_noisy_L, t)</code> into <code>(flow_state, flow_time)</code> preserving <code>f["is_motif_atom_with_fixed_coord"]</code> and forwards to <code>flow_module</code>.
+              </p>
+            </div>
+          </article>
+
+          <!-- ZatomConditionalDiffusionSampler -->
+          <article class="api-object" id="api-nucleus-model-inference_sampler-ZatomConditionalDiffusionSampler" data-api-symbol="nucleus.model.inference_sampler.ZatomConditionalDiffusionSampler" data-api-short="ZatomConditionalDiffusionSampler" data-api-kind="class" data-api-summary="AF3/RFD3NA reverse sampler preserving final-step atom types, fractional coordinates, lattices, and MLIP property heads.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.model.inference_sampler.</span><span class="sig-name">ZatomConditionalDiffusionSampler</span><span class="sig-params">(kind='default', *, n_recycle: int | None = None, **kwargs)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/model/inference_sampler.py#L59" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-model-inference_sampler-ZatomConditionalDiffusionSampler" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Extends <code>rfd3na.model.inference_sampler.ConditionalDiffusionSampler</code> with <code>sample_diffusion_like_af3(**kwargs)</code>. Captures conditional-branch final-step auxiliary heads (<code>atom_type_logits_I</code>, <code>atom_type_indices_I</code>, <code>normalized_energy_B</code>, <code>normalized_forces_L</code>, <code>fractional_coord_L</code>, <code>lattice_lengths_B</code>, <code>lattice_angles_B</code>, and <code>material_frame_reference_X_L</code>) and propagates optional <code>n_recycle</code> overrides cleanly across both conditional and reference CFG branches.
+              </p>
+            </div>
+          </article>
+
+          <!-- TransformerBackbone & DiTBlock -->
+          <article class="api-object" id="api-nucleus-model-layers-backbone-TransformerBackbone" data-api-symbol="nucleus.model.layers.backbone.TransformerBackbone" data-api-short="TransformerBackbone" data-api-kind="class" data-api-summary="U-shaped atom-token-atom Diffusion Transformer backbone with cuEquivariance or manual pair-bias attention.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.model.layers.backbone.</span><span class="sig-name">TransformerBackbone</span><span class="sig-params">(*, c_atom: int, c_s: int, atom_encoder: dict, atom_decoder: dict, token_trunk: dict, downcast: dict, upcast: dict)</span>
+                <br>
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.model.layers.backbone.</span><span class="sig-name">DiffusionTransformer</span><span class="sig-params">(*, c_token: int, c_bottleneck: int, n_blocks: int, n_head: int, mlp_ratio: float = 8/3, dropout: float = 0.0, drop_path: float = 0.0, attn_backend: Literal['manual', 'cueq'] = 'cueq')</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/model/layers/backbone.py#L680" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-model-layers-backbone-TransformerBackbone" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Implements Zatom-2's multiscale U-Net: 3-block local atom encoder &rarr; residual cross-attention <code>Downcast</code> &rarr; $N$-block <code>DiffusionTransformer</code> (<code>DiTBlock</code> with <code>SwiGLU</code> and <code>GatedBottleneckAdaLN</code>) &rarr; 24-split residual cross-attention <code>Upcast</code> &rarr; 3-block local atom decoder. Supports hardware-accelerated <code>cueq</code> (<code>cuequivariance_torch</code>) and portable <code>manual</code> attention backends.
+              </p>
+            </div>
+          </article>
+
+          <!-- ZatomInitializer -->
+          <article class="api-object" id="api-nucleus-model-layers-encoders-ZatomInitializer" data-api-symbol="nucleus.model.layers.encoders.ZatomInitializer" data-api-short="ZatomInitializer" data-api-kind="class" data-api-summary="Unified atom1 + atom14 feature initializer with AllScAIP charge/spin embeddings, RPE, and optional residual force embedding.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.model.layers.encoders.</span><span class="sig-name">ZatomInitializer</span><span class="sig-params">(c_s, c_z, c_atom, c_bottleneck, n_token_head, n_atom_head, relative_position_encoding, token_1d_features, atom_1d_features, token_2d_features=None, use_allscaip_charge_spin_embeddings=True, force_conditioning_residual_embedding=False, **kwargs)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/model/layers/encoders.py#L445" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-model-layers-encoders-ZatomInitializer" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Produces initial static conditioning tensors (<code>S_I</code>, <code>Z_II</code>, <code>C_L</code>, <code>P_LL</code>) from token/atom 1D features and relative position encodings (<code>r_max=32, s_max=2</code>). Embeds integer molecular charge and spin via <code>nucleus.model.layers.charge_spin_embedding.ChgSpinEmbedding</code> and optionally routes force statistics through a dedicated residual projection (<code>force_conditioning_residual_embedding=True</code>).
+              </p>
+            </div>
+          </article>
+
+          <!-- Prediction Heads & Blocks -->
+          <article class="api-object" id="api-nucleus-model-layers-blocks" data-api-symbol="nucleus.model.layers.blocks.AtomisticEnergyHead" data-api-short="layers.blocks" data-api-kind="class" data-api-summary="Endpoint-gated prediction heads and multiscale cross-attention blocks: AdaLNCoordinatesHead, AtomisticEnergyHead, LatentEquivarianceHead, LinearAtomTypesHead, LinearLatticeHead, Upcast, Downcast.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">module</span><span class="sig-mod">nucleus.model.layers.</span><span class="sig-name">blocks</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/model/layers/blocks.py#L177" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-model-layers-blocks" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <dl class="param-list">
+                <div class="param-item"><dt class="param-name">AdaLNCoordinatesHead <span class="param-type">(c_atom)</span></dt><dd class="param-desc">Zero-initialized AdaLN-Zero head used for Cartesian velocities/coordinates, fractional coordinates, and direct per-atom MLIP forces.</dd></div>
+                <div class="param-item"><dt class="param-name">AtomisticEnergyHead <span class="param-type">(*, c_token, n_domains, hidden_dim=None)</span></dt><dd class="param-desc">Domain-conditioned per-token residual energy MLP pooled per system and normalized by <code>atom_count_B</code>.</dd></div>
+                <div class="param-item"><dt class="param-name">LatentEquivarianceHead <span class="param-type">(feature_dim, hidden_multiplier=2.0)</span></dt><dd class="param-desc">Predicts rotated system embeddings from a base clean view and relative SO(3) rotation for $\mathcal{L}_{\mathrm{eq}}$ regularization.</dd></div>
+                <div class="param-item"><dt class="param-name">LinearAtomTypesHead / LinearLatticeHead <span class="param-type">(c_token)</span></dt><dd class="param-desc">Token-level heads for atomic-number logits (with <code>.decode(logits)</code>) and normalized crystal lattice lengths/radian angles.</dd></div>
+                <div class="param-item"><dt class="param-name">AdaLNFeatureProcessor <span class="param-type">(c_features, c_conditioning=None)</span></dt><dd class="param-desc">Head-local RMSNorm + zero-initialized shift/scale modulation enabled by <code>token_head_architecture="adaln_zero"</code>.</dd></div>
+                <div class="param-item"><dt class="param-name">Downcast / Upcast <span class="param-type">(c_atom, c_token, ...)</span></dt><dd class="param-desc">Atom&harr;token projection modules supporting <code>residual_cross_attention</code> across both <code>atom1</code> and <code>atom14</code>/<code>atom23</code> layouts.</dd></div>
+              </dl>
+            </div>
+          </article>
+
+          <!-- SelfEmbeddingConditioner -->
+          <article class="api-object" id="api-nucleus-model-self_embedding_guidance-SelfEmbeddingConditioner" data-api-symbol="nucleus.model.self_embedding_guidance.SelfEmbeddingConditioner" data-api-short="SelfEmbeddingConditioner" data-api-kind="class" data-api-summary="Self-Conditioning / SCD graph embedding conditioner modulating token-track inputs via pooled clean-pass latents.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.model.self_embedding_guidance.</span><span class="sig-name">SelfEmbeddingConditioner</span><span class="sig-params">(*, c_token: int, c_s: int, c_atom: int | None = None, atom_probability: float = 0.5, condition_dropout: float = 0.2, clip_value: float = 100.0)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/model/self_embedding_guidance.py#L16" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-model-self_embedding_guidance-SelfEmbeddingConditioner" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Provides <code>embed(...)</code>, <code>embed_random_level(...)</code>, and <code>condition_token_inputs(A_I=..., S_I=..., condition_B=..., batch_token_lvl=...)</code> when <code>self_embedding_guidance_enabled=True</code>.
+              </p>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================================================
+             SECTION 8: nucleus DATA, PARSING, TRANSFORMS & UTILITIES
+             ================================================================ -->
+        <section class="api-section" id="nucleus-data">
+          <span class="section-kicker">Data Pipelines &amp; Geometry</span>
+          <h2><code>nucleus</code> Input Parsing, Transforms &amp; Utilities</h2>
+
+          <!-- ZatomDesignInputSpecification -->
+          <article class="api-object" id="api-nucleus-inference_input_parsing-ZatomDesignInputSpecification" data-api-symbol="nucleus.inference_input_parsing.ZatomDesignInputSpecification" data-api-short="ZatomDesignInputSpecification" data-api-kind="class" data-api-summary="Extended RFD3 DesignInputSpecification supporting atomized molecule/material contigs (m/M), electronic state, force conditioning, and hydrogen preservation.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.inference_input_parsing.</span><span class="sig-name">ZatomDesignInputSpecification</span><span class="sig-params">(DesignInputSpecification)</span>
+                <br>
+                <span class="api-kind kind-function">function</span><span class="sig-mod">nucleus.inference_input_parsing.</span><span class="sig-name">install_molecule_contig_support</span><span class="sig-params">()</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/inference_input_parsing.py#L1035" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-inference_input_parsing-ZatomDesignInputSpecification" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Extends <code>rfd3.inference.input_parsing.DesignInputSpecification</code> with Zatom-2 metadata fields: <code>example_id: str | None</code>, <code>total_charge: int | None</code>, <code>spin_multiplicity: int | None</code>, <code>mean_force_norm: float | None</code>, <code>has_mean_force_norm: bool</code>, <code>force_rms: float | None</code>, <code>force_p95: float | None</code>, and <code>has_force_rms_p95: bool</code>. Calling <code>install_molecule_contig_support()</code> registers <code>&lt;N&gt;m</code> (molecule) and <code>&lt;N&gt;M</code> (material) contig segments and hydrogen-preserving CIF loading globally.
+              </p>
+            </div>
+          </article>
+
+          <!-- build_atom14_base_pipeline -->
+          <article class="api-object" id="api-nucleus-transforms-pipelines-build_atom14_base_pipeline" data-api-symbol="nucleus.transforms.pipelines.build_atom14_base_pipeline" data-api-short="build_atom14_base_pipeline" data-api-kind="function" data-api-summary="Constructs the unified atom1 + atom14 training/validation/inference transform pipeline for molecules, periodic materials, and proteins.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-function">function</span><span class="sig-mod">nucleus.transforms.pipelines.</span><span class="sig-name">build_atom14_base_pipeline</span><span class="sig-params">(*args, remove_hydrogens=True, mean_force_norm_conditioning_probability=0.8, mean_force_norm_conditioning_tasks=None, force_conditioning_method=None, force_conditioning_epsilon=FORCE_LOG_EPSILON, randomly_translate_fractional_coordinates=False, optimize_atomized_ligand_pipeline=False, **kwargs)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/transforms/pipelines.py#L480" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-transforms-pipelines-build_atom14_base_pipeline" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Composes AtomWorks/RFD3 transforms with Nucleus's flow-matching noise sampler, unified token target builder, molecule/material/electronic-state/force conditioning transforms, optional periodic cell origin randomization, and fast atomized-ligand path (<code>optimize_atomized_ligand_pipeline=True</code>).
+              </p>
+            </div>
+          </article>
+
+          <!-- SampleFlowMatchingNoise -->
+          <article class="api-object" id="api-nucleus-transforms-diffusion-SampleFlowMatchingNoise" data-api-symbol="nucleus.transforms.diffusion.SampleFlowMatchingNoise" data-api-short="SampleFlowMatchingNoise" data-api-kind="class" data-api-summary="RFD3-compatible Transform that samples linear flow times t and noisy states x_t = (1-t)x_0 + t x_1.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.transforms.diffusion.</span><span class="sig-name">SampleFlowMatchingNoise</span><span class="sig-params">(*, sigma_data: float, diffusion_batch_size: int, beta_alpha: float = 1.9, uniform_probability: float = 0.02, min_time: float = 0.001, sigma_perturb_com: float = 0.0, **kwargs)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/transforms/diffusion.py#L18" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-transforms-diffusion-SampleFlowMatchingNoise" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Samples <code>diffusion_batch_size</code> independent linear flow states per structure while holding fixed motif atoms untouched and exposing additive noise compatible with the RFD3 trainer contract.
+              </p>
+            </div>
+          </article>
+
+          <!-- AddMeanForceNormConditioning & Molecule Transforms -->
+          <article class="api-object" id="api-nucleus-transforms-molecule_transforms-AddMeanForceNormConditioning" data-api-symbol="nucleus.transforms.molecule_transforms.AddMeanForceNormConditioning" data-api-short="molecule_transforms" data-api-kind="class" data-api-summary="Molecule-aware transforms: AddMeanForceNormConditioning, AddUnifiedTokenTargets, MoleculeAwarePadTokensWithVirtualAtoms.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.transforms.molecule_transforms.</span><span class="sig-name">AddMeanForceNormConditioning</span><span class="sig-params">(conditioning_probability: float = 1.0, conditioning_tasks: tuple[str, ...] | list[str] | None = None, conditioning_method: str = MEAN_FORCE_NORM_CONDITIONING, epsilon: float = FORCE_LOG_EPSILON)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/transforms/molecule_transforms.py#L343" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-transforms-molecule_transforms-AddMeanForceNormConditioning" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Encodes per-system force-norm targets into token 1D features with stochastic dropout (<code>conditioning_probability=0.8</code> during pretraining to support CFG). Paired with <code>AddUnifiedTokenTargets</code> (protein sequence + atomized element targets), <code>MoleculeAwarePadTokensWithVirtualAtoms</code> (pads proteins to <code>atom14</code> while keeping molecules/materials as <code>atom1</code>), and <code>nucleus.transforms.training_conditions.LigandAwareIslandCondition</code> (powers SPINDR <code>ligand_conditioned_protein</code> motif masking).
+              </p>
+            </div>
+          </article>
+
+          <!-- Atomistic Property Transforms -->
+          <article class="api-object" id="api-nucleus-transforms-atomistic_property_transforms" data-api-symbol="nucleus.transforms.atomistic_property_transforms.AddAtomisticPropertyTargets" data-api-short="atomistic_property_transforms" data-api-kind="class" data-api-summary="Extract, rotate, align, and broadcast OMol25/OMat24 DFT energy, force, charge, and spin labels.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.transforms.atomistic_property_transforms.</span><span class="sig-name">AddAtomisticPropertyTargets</span><span class="sig-params">(diffusion_batch_size: int, domain: str | None = None)</span>
+                <br>
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.transforms.atomistic_property_transforms.</span><span class="sig-name">AddElectronicStateConditioning</span><span class="sig-params">(domain: str | None = None)</span> &middot; <span class="sig-name">FinalizeAtomisticPropertyTargets</span><span class="sig-params">(diffusion_batch_size: int)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/transforms/atomistic_property_transforms.py#L407" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-transforms-atomistic_property_transforms" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Captures DFT energy and per-atom force vectors prior to cropping/augmentation, broadcasts OMol25 total charge and spin multiplicity, and aligns force tensors after atom filtering/padding. Also provides <code>canonical_property_task_name()</code> and <code>infer_property_task_name()</code>.
+              </p>
+            </div>
+          </article>
+
+          <!-- Material Transforms -->
+          <article class="api-object" id="api-nucleus-transforms-material_transforms" data-api-symbol="nucleus.transforms.material_transforms.AddMaterialCrystalFeatures" data-api-short="material_transforms" data-api-kind="class" data-api-summary="Periodic crystal transforms: AddMaterialCrystalFeatures, AddMaterialPredictionTargets, MaterialAwareMotifCenterRandomAugmentation, RandomPeriodicCellOriginShift.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">module</span><span class="sig-mod">nucleus.transforms.</span><span class="sig-name">material_transforms</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/transforms/material_transforms.py#L195" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-transforms-material_transforms" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Attaches periodic lattice vectors and fractional coordinates (<code>AddMaterialCrystalFeatures</code>, <code>AddMaterialPredictionTargets</code>), optionally shifts fractional origins (<code>RandomPeriodicCellOriginShift</code>), and rotates coordinates, unit cells, and force vectors consistently inside one sampled SO(3) frame while optionally recording rotation pairs for $\mathcal{L}_{\mathrm{eq}}$ (<code>MaterialAwareMotifCenterRandomAugmentation(record_rotation_pairs=True)</code>).
+              </p>
+            </div>
+          </article>
+
+          <!-- AtomisticPropertyStatistics -->
+          <article class="api-object" id="api-nucleus-utils-atomistic_properties-AtomisticPropertyStatistics" data-api-symbol="nucleus.utils.atomistic_properties.AtomisticPropertyStatistics" data-api-short="AtomisticPropertyStatistics" data-api-kind="class" data-api-summary="Versioned JSON loader/serializer for OMol25 and OMat24 elemental reference energies and standardization scales.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.utils.atomistic_properties.</span><span class="sig-name">AtomisticPropertyStatistics</span> &mdash; <code>load(path)</code>, <code>from_dict(value)</code>, <code>from_values(...)</code>, <code>save(path)</code>, <code>tensors(max_atomic_number=127, dtype=torch.float32)</code>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/utils/atomistic_properties.py#L118" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-utils-atomistic_properties-AtomisticPropertyStatistics" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Validates and loads the bundled <code>atomistic_property_statistics.v1.json</code> artifact containing per-domain (<code>omol25</code>, <code>omat24</code>) linear elemental reference energies, residual energy mean/scale, and force scale factors registered as model buffers in <code>Zatom2DiffusionModule</code> and <code>AtomisticPropertyLoss</code>.
+              </p>
+            </div>
+          </article>
+
+          <!-- Periodic Material & Force Math Utilities -->
+          <article class="api-object" id="api-nucleus-utils-materials" data-api-symbol="nucleus.utils.materials.atom_array_to_pymatgen_structure" data-api-short="utils.materials & forces" data-api-kind="function" data-api-summary="Periodic crystal geometry, lattice normalization, Pymatgen conversion, CIF cell export, and force-norm statistics.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-function">module</span><span class="sig-mod">nucleus.utils.</span><span class="sig-name">materials</span> &amp; <span class="sig-mod">nucleus.utils.</span><span class="sig-name">forces</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/utils/materials.py#L18" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-utils-materials" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <dl class="param-list">
+                <div class="param-item"><dt class="param-name">Lattice &amp; Fractional Math <span class="param-type">nucleus.utils.materials</span></dt><dd class="param-desc"><code>normalize_lattice_lengths</code> / <code>unnormalize_lattice_lengths</code> ($N^{-1/3}$ scaling), <code>lattice_vectors_from_lengths_angles</code>, <code>lattice_volume</code>, <code>fractional_to_cartesian</code>, <code>cartesian_to_fractional</code>, <code>wrap_cartesian_coordinates</code>, and <code>fit_periodic_rigid_alignment</code>.</dd></div>
+                <div class="param-item"><dt class="param-name">Pymatgen &amp; CIF Export <span class="param-type">nucleus.utils.materials</span></dt><dd class="param-desc"><code>atom_array_to_pymatgen_structure(atom_array)</code>, <code>get_material_lattice(atom_array)</code>, <code>annotate_material_properties(...)</code>, <code>add_fractional_cif_fields(atom_array)</code>, and <code>material_cif_extra_categories(atom_array)</code>.</dd></div>
+                <div class="param-item"><dt class="param-name">Force Statistics <span class="param-type">nucleus.utils.forces</span></dt><dd class="param-desc"><code>mean_force_norm(force_array)</code>, <code>force_rms_and_p95(force_array)</code>, <code>log_force_rms_and_p95(rms, p95)</code>, and <code>mean_force_norm_target_from_extra_info(extra_info)</code>.</dd></div>
+              </dl>
+            </div>
+          </article>
+
+          <!-- SparseCollate, ASE/LMDB, Bond Sidecar, GEOM & Token-Budget DataLoaders -->
+          <article class="api-object" id="api-nucleus-utils-datasets" data-api-symbol="nucleus.utils.batching.SparseCollate" data-api-short="SparseCollate & Loaders" data-api-kind="class" data-api-summary="Sparse batch collation, token-budget distributed DataLoaders, ASE-LMDB loaders, Open Babel bond sidecars, and GEOM-Drugs loaders.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.utils.batching.</span><span class="sig-name">SparseCollate</span><span class="sig-params">(max_num_tokens: int | None = None)</span>
+                <br>
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.utils.datasets.</span><span class="sig-name">TokenBudgetDataLoader</span> &middot; <span class="sig-name">ZatomContigJsonDataset</span> &middot; <span class="sig-name">assemble_distributed_loader</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/utils/batching.py#L32" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-utils-datasets" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Packs variable-size molecule, crystal, and protein structures into flat sparse tensors (<code>batch_atom_lvl</code>, <code>batch_token_lvl</code>) without quadratic padding waste. Additional dataset loaders include <code>nucleus.utils.ase_loader</code> (<code>ase_atoms_to_atom_array</code>, <code>create_ase_atoms_loader</code>, <code>create_ase_materials_loader</code>), <code>nucleus.utils.bond_sidecar</code> (<code>BondSidecarASEAtomsLoader</code>, <code>perceive_and_attach_bonds</code>), and <code>nucleus.utils.geom</code> (<code>build_geom_dataset</code>, <code>build_geom_pipeline</code>).
+              </p>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================================================
+             SECTION 9: nucleus TRAINERS, LOSSES & METRICS
+             ================================================================ -->
+        <section class="api-section" id="nucleus-trainers">
+          <span class="section-kicker">Training &amp; Objectives</span>
+          <h2><code>nucleus</code> Trainers, Losses &amp; Validation Metrics</h2>
+
+          <!-- ZatomDesignTrainer -->
+          <article class="api-object" id="api-nucleus-trainers-zatom-ZatomDesignTrainer" data-api-symbol="nucleus.trainers.zatom.zatom.ZatomDesignTrainer" data-api-short="ZatomDesignTrainer" data-api-kind="class" data-api-summary="Lightning Fabric trainer for Zatom-2 multitask pretraining and downstream SCOPe/SPINDR/GEOM finetuning.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.trainers.zatom.zatom.</span><span class="sig-name">ZatomDesignTrainer</span><span class="sig-params">(allow_sequence_outputs, cleanup_guideposts, cleanup_virtual_atoms, read_sequence_from_sequence_head, output_full_json, association_scheme, material_coordinate_output_source: str = 'fractional', wrap_material_euclidean_coordinates: bool = True, n_recycles_train: int | None = None, loss: DictConfig | dict | None = None, metrics: DictConfig | dict | None = None, log_shared_backbone_gradient_cosines: bool = False, **kwargs)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/trainers/zatom/zatom.py#L119" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-trainers-zatom-ZatomDesignTrainer" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Subclass of <a href="#api-nucleus-trainers-fabric-FabricTrainer"><code>FabricTrainer</code></a> implementing <code>training_step(batch, batch_idx, is_accumulating)</code> and <code>validation_step(batch, batch_idx, compute_metrics=True)</code>. Assembles sparse network inputs, manages multi-head loss aggregation, supports optional shared-backbone gradient cosine diagnostics across flow-time bins and MLIP heads, and decodes predicted Biotite <code>AtomArray</code> stacks with periodic cell metadata.
+              </p>
+            </div>
+          </article>
+
+          <!-- FabricTrainer & Checkpointing -->
+          <article class="api-object" id="api-nucleus-trainers-fabric-FabricTrainer" data-api-symbol="nucleus.trainers.fabric.FabricTrainer" data-api-short="FabricTrainer" data-api-kind="class" data-api-summary="Distributed Lightning Fabric training loop with gradient accumulation, step/epoch checkpointing, retention pruning, and world-size-change resumption.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.trainers.fabric.</span><span class="sig-name">FabricTrainer</span><span class="sig-params">(*, accelerator='auto', strategy='ddp', devices_per_node='auto', num_nodes=1, precision='bf16-mixed', max_epochs=1000, grad_accum_steps=1, n_examples_per_epoch=24000, checkpoint_every_n_epochs=1, checkpoint_every_n_steps=None, allow_world_size_change_on_resume=False, ...)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/trainers/fabric.py#L138" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-trainers-fabric-FabricTrainer" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Core distributed harness providing <code>construct_model()</code>, <code>construct_optimizer()</code>, <code>construct_scheduler()</code>, <code>fit(train_loader, val_loaders, ckpt_config)</code>, <code>validate(val_loaders, ckpt_path)</code>, <code>save_checkpoint(checkpoint_kind)</code>, and <code>load_checkpoint(...)</code>. Companion helpers in <code>nucleus.trainers.checkpointing</code> (<code>get_latest_checkpoint</code>, <code>prune_checkpoints</code>, <code>checkpoint_train_config</code>) manage checkpoint discovery and self-contained config serialization.
+              </p>
+            </div>
+          </article>
+
+          <!-- DiffusionLoss & SequenceLoss -->
+          <article class="api-object" id="api-nucleus-metrics-losses-DiffusionLoss" data-api-symbol="nucleus.metrics.losses.DiffusionLoss" data-api-short="DiffusionLoss & SequenceLoss" data-api-kind="class" data-api-summary="Cartesian flow-matching / EDM coordinate loss with smoothed lDDT and endpoint-gated sequence/atom-type cross-entropy.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.metrics.losses.</span><span class="sig-name">DiffusionLoss</span><span class="sig-params">(*, objective: str = 'edm', **kwargs)</span>
+                <br>
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.metrics.losses.</span><span class="sig-name">SequenceLoss</span><span class="sig-params">(min_t=0, max_t=torch.inf, atom_type_weight=1.0, sequence_weight=1.0, objective='edm', sigma_data=1.0, label_smoothing=0.0, ...)</span>
+                <br>
+                <span class="api-kind kind-function">function</span><span class="sig-mod">nucleus.metrics.losses.</span><span class="sig-name">smoothed_lddt_loss</span><span class="sig-params">(X_L, X_gt_L, crd_mask_L, ...)</span> <span class="sig-ret">-&gt; tuple[Tensor, dict]</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/metrics/losses.py#L307" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-metrics-losses-DiffusionLoss" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                <code>DiffusionLoss</code> computes the normalized velocity MSE ($\mathcal{L}_{\mathrm{FM}}$) and local distance difference test loss ($\mathcal{L}_{\mathrm{lDDT}}$) across sparse multi-domain batches. <code>SequenceLoss</code> supervises both protein sequence logits and atomized element logits under the $1\,\text{\AA}$ endpoint gate $g_{1\text{\AA}}(t)$.
+              </p>
+            </div>
+          </article>
+
+          <!-- AtomisticPropertyLoss -->
+          <article class="api-object" id="api-nucleus-metrics-losses-AtomisticPropertyLoss" data-api-symbol="nucleus.metrics.losses.AtomisticPropertyLoss" data-api-short="AtomisticPropertyLoss" data-api-kind="class" data-api-summary="Gated, standardized near-clean energy, per-atom force, and latent equivariance loss for OMol25 and OMat24.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.metrics.losses.</span><span class="sig-name">AtomisticPropertyLoss</span><span class="sig-params">(*, statistics_path: str | None = None, energy_weight: float = 0.1, force_weight: float = 0.3, latent_equivariance_weight: float = 0.0, energy_max_sigma: float = 1.0, force_max_sigma: float = 0.25, sigma_data: float = 16.0, objective: str = 'flow_matching', warmup_steps: int = 10000, huber_delta: float = 1.0, weight: float = 1.0)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/metrics/losses.py#L965" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-metrics-losses-AtomisticPropertyLoss" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Computes Huber-regularized standardized residual energy ($\lambda_E=0.1$), per-atom force ($\lambda_F=0.3$), and latent equivariance ($\lambda_{\mathrm{eq}}=0.1$ in Configs V/VI) losses gated to near-clean states and masked whenever force conditioning is active to prevent target leakage.
+              </p>
+            </div>
+          </article>
+
+          <!-- MaterialGeometryLoss -->
+          <article class="api-object" id="api-nucleus-metrics-losses-MaterialGeometryLoss" data-api-symbol="nucleus.metrics.losses.MaterialGeometryLoss" data-api-short="MaterialGeometryLoss" data-api-kind="class" data-api-summary="Endpoint-gated periodic crystal loss for fractional coordinates, normalized lattice lengths, and lattice angles.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.metrics.losses.</span><span class="sig-name">MaterialGeometryLoss</span><span class="sig-params">(*, min_t=0, max_t=torch.inf, weight: float = 1.0, fractional_coord_weight: float = 1.0, lattice_lengths_weight: float = 1.0, lattice_angles_weight: float = 1.0, objective: str = 'edm', sigma_data: float = 1.0, reduction: str = 'system_mean')</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/metrics/losses.py#L681" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-metrics-losses-MaterialGeometryLoss" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Supervises periodic material fractional coordinates and lattice parameters. Setting <code>fractional_coord_weight=10.0</code>, <code>lattice_lengths_weight=1.0</code>, <code>lattice_angles_weight=1.0</code> implements the Table 9 <code>10/1/1</code> restored periodic geometry weighting that eliminates guided OMat24 force outliers and boosts SCOPe-2k OOD transfer to 80.73%.
+              </p>
+            </div>
+          </article>
+
+          <!-- Validation Metric Adapters -->
+          <article class="api-object" id="api-nucleus-metrics-validation" data-api-symbol="nucleus.metrics.atomistic_properties.AtomisticPropertyMetrics" data-api-short="Validation Metrics" data-api-kind="class" data-api-summary="Foundry metric adapters for training-time validation: AtomisticPropertyMetrics, MoleculeGenerationMetrics, MaterialGenerationMetrics, and UMA force helpers.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">nucleus.metrics.</span><span class="sig-name">AtomisticPropertyMetrics</span> &middot; <span class="sig-name">MoleculeGenerationMetrics</span> &middot; <span class="sig-name">MaterialGenerationMetrics</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/metrics/atomistic_properties.py#L147" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-metrics-validation" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Back validation logging in <code>ZatomDesignTrainer</code> and expose standalone functions <code>compute_atomistic_property_metrics</code>, <code>compute_molecule_generation_metrics</code>, <code>compute_material_generation_metrics</code>, <code>compute_molecule_uma_force_metrics</code>, and <code>compute_material_uma_force_metrics</code>.
+              </p>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================================================
+             SECTION 10: CHECKPOINT REGISTRY (ALL 25 ICLR 2027 CHECKPOINTS)
+             ================================================================ -->
+        <section class="api-section" id="checkpoint-registry">
+          <span class="section-kicker">Verified Model Weights</span>
+          <h2><code>nucleus.inference_engines.checkpoint_registry</code></h2>
+          <p>
+            Every ICLR 2027 checkpoint is registered in <code>REGISTERED_CHECKPOINTS</code> as a <code>RegisteredCheckpoint</code> dataclass pinned to Hugging Face Hub repo <code>Zatom-AI/Zatom-2</code> at commit <code>PAPER_CHECKPOINT_REVISION = "d60e4f8607dee2f885f29889345e6428cd800ed9"</code> with full SHA-256 verification.
+          </p>
+
+          <article class="api-object" id="api-nucleus-inference_engines-checkpoint_registry-RegisteredCheckpoint" data-api-symbol="nucleus.inference_engines.checkpoint_registry.RegisteredCheckpoint" data-api-short="RegisteredCheckpoint" data-api-kind="dataclass" data-api-summary="Metadata record for a SHA-256 verified checkpoint on Hugging Face Hub, plus directory resolution helpers.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">dataclass</span><span class="sig-mod">nucleus.inference_engines.checkpoint_registry.</span><span class="sig-name">RegisteredCheckpoint</span><span class="sig-params">(filename: str, description: str, url: str | None = None, repo_id: str | None = None, repo_filename: str | None = None, sha256: str | None = None, revision: str | None = None)</span>
+                <br>
+                <span class="api-kind kind-function">function</span><span class="sig-mod">nucleus.inference_engines.checkpoint_registry.</span><span class="sig-name">get_default_checkpoint_dirs</span><span class="sig-params">()</span> <span class="sig-ret">-&gt; list[Path]</span> &middot; <span class="sig-name">get_default_checkpoint_dir</span><span class="sig-params">()</span> <span class="sig-ret">-&gt; Path</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/src/nucleus/inference_engines/checkpoint_registry.py#L67" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-nucleus-inference_engines-checkpoint_registry-RegisteredCheckpoint" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Call <code>REGISTERED_CHECKPOINTS["zatom2"].get_default_path()</code> to resolve the installed <code>.ckpt</code> file across <code>NUCLEUS_CHECKPOINT_DIRS</code> and <code>~/.nucleus/checkpoints</code>. The short alias <code>"zatom2"</code> maps directly to <code>zatom2-table1-zatom2-l-joint-properties-ablation</code> (270M Config VI).
+              </p>
+            </div>
+          </article>
+
+          <h3 class="api-subhead">Interactive 25-Checkpoint Explorer</h3>
+          <div class="filter-toolbar">
+            <div class="filter-pills" role="group" aria-label="Filter checkpoints by category">
+              <button type="button" class="filter-pill" data-ckpt-filter="all" aria-pressed="true">All (25 + Alias)</button>
+              <button type="button" class="filter-pill" data-ckpt-filter="pretrain" aria-pressed="false">Pretraining &amp; MLIP</button>
+              <button type="button" class="filter-pill" data-ckpt-filter="benchmarks" aria-pressed="false">GEOM / QM9 / MP20</button>
+              <button type="button" class="filter-pill" data-ckpt-filter="scope" aria-pressed="false">SCOPe Proteins</button>
+              <button type="button" class="filter-pill" data-ckpt-filter="spindr" aria-pressed="false">SPINDR Binders</button>
+              <button type="button" class="filter-pill" data-ckpt-filter="scaling" aria-pressed="false">Fig. 3 Scaling</button>
+            </div>
+            <label for="ckpt-search-input" class="sr-only">Filter checkpoints by keyword</label>
+            <input type="search" id="ckpt-search-input" class="filter-input" placeholder="Search checkpoint key or table&hellip;" autocomplete="off">
+          </div>
+          <p id="ckpt-count-label" style="font-size:0.79rem;color:var(--text-muted);margin-bottom:0.45rem;"></p>
+
+          <div class="table-wrap">
+            <table class="doc-table" id="checkpoint-table">
+              <thead>
+                <tr>
+                  <th>Registry Key</th>
+                  <th>Paper</th>
+                  <th>Description</th>
+                  <th>SHA-256</th>
+                  <th>Install</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-ckpt-key="zatom2" data-ckpt-cat="pretrain" data-ckpt-desc="Primary alias for Table 1 final model VI (Zatom-2-L 270M, OMol25+OMat24 joint-properties force-conditioned)">
+                  <td><code>zatom2</code></td>
+                  <td><span class="ckpt-tag">Alias &rarr; VI</span></td>
+                  <td>Primary alias for <code>zatom2-table1-zatom2-l-joint-properties-ablation</code> (270M Config VI).</td>
+                  <td><code>ebaa4afa</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table1-zatom2-l-joint-properties-ablation" data-ckpt-cat="pretrain" data-ckpt-desc="Table 1 final model VI: Zatom-2-L (270M), OMol25+OMat24 Gen+Struct+F/E+FC, 80 ep">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table1-zatom2-l-omol25-omat24-joint-properties-force-conditioned" target="_blank" rel="noopener noreferrer"><code>zatom2-table1-zatom2-l-joint-properties-ablation</code></a></td>
+                  <td><span class="ckpt-tag">Table 1 VI</span></td>
+                  <td>Zatom-2-L (270M), OMol25 + OMat24 joint-properties force-conditioned, 80 epochs.</td>
+                  <td><code>ebaa4afa</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table1-zatom2-l-joint-properties-ablation">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table1-joint-properties-ablation" data-ckpt-cat="pretrain" data-ckpt-desc="Table 1 model V: Zatom-2 Base (140M), OMol25+OMat24 Gen+Struct+F/E+FC, 80 ep">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table1-omol25-omat24-joint-properties-force-conditioned" target="_blank" rel="noopener noreferrer"><code>zatom2-table1-joint-properties-ablation</code></a></td>
+                  <td><span class="ckpt-tag">Table 1 V</span></td>
+                  <td>Zatom-2 Base (140M), OMol25 + OMat24 joint-properties force-conditioned, 80 epochs.</td>
+                  <td><code>7e265ebd</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table1-joint-properties-ablation">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table1-joint-ablation" data-ckpt-cat="pretrain" data-ckpt-desc="Table 1 model IV: Zatom-2 Base (140M), OMol25+OMat24 Gen+Struct+FC, 80 ep">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table1-omol25-omat24-joint-force-conditioned" target="_blank" rel="noopener noreferrer"><code>zatom2-table1-joint-ablation</code></a></td>
+                  <td><span class="ckpt-tag">Table 1 IV</span></td>
+                  <td>Zatom-2 Base (140M), OMol25 + OMat24 joint force-conditioned (no MLIP head), 80 epochs.</td>
+                  <td><code>a47edf36</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table1-joint-ablation">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table1-ablation" data-ckpt-cat="pretrain" data-ckpt-desc="Table 1 model III: Zatom-2-S (70M), OMol25 Gen+Struct+FC, 80 ep">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table1-zatom2-s-omol25-joint-force-conditioned" target="_blank" rel="noopener noreferrer"><code>zatom2-table1-ablation</code></a></td>
+                  <td><span class="ckpt-tag">Table 1 III</span></td>
+                  <td>Zatom-2-S (70M), OMol25 joint (Gen + Struct) force-conditioned, 80 epochs.</td>
+                  <td><code>7a08a2df</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table1-ablation">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table1-unconditional-ablation" data-ckpt-cat="pretrain" data-ckpt-desc="Table 1 model II: Zatom-2-S (70M), OMol25 unconditional + FC, 80 ep">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table1-zatom2-s-omol25-unconditional-force-conditioned" target="_blank" rel="noopener noreferrer"><code>zatom2-table1-unconditional-ablation</code></a></td>
+                  <td><span class="ckpt-tag">Table 1 II</span></td>
+                  <td>Zatom-2-S (70M), OMol25 unconditional force-conditioned, 80 epochs.</td>
+                  <td><code>895d67fc</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table1-unconditional-ablation">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table1-unconditional-no-force-ablation" data-ckpt-cat="pretrain" data-ckpt-desc="Table 1 model I: Zatom-2-S (70M), OMol25 unconditional without FC, 80 ep">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table1-zatom2-s-omol25-unconditional-without-force-conditioning" target="_blank" rel="noopener noreferrer"><code>zatom2-table1-unconditional-no-force-ablation</code></a></td>
+                  <td><span class="ckpt-tag">Table 1 I</span></td>
+                  <td>Zatom-2-S (70M), OMol25 unconditional without force conditioning, 80 epochs.</td>
+                  <td><code>6f99f4cb</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table1-unconditional-no-force-ablation">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table9-joint-properties-mat10-1-1" data-ckpt-cat="pretrain" data-ckpt-desc="Table 9: Zatom-2 Base V continued +10 epochs with restored 10/1/1 periodic weights">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table9-omol25-omat24-joint-properties-force-conditioned-mat10-1-1" target="_blank" rel="noopener noreferrer"><code>zatom2-table9-joint-properties-mat10-1-1</code></a></td>
+                  <td><span class="ckpt-tag">Table 9</span></td>
+                  <td>Zatom-2 (V) +10 epochs with restored <code>10/1/1</code> periodic geometry weights (epoch 89, step 108,416).</td>
+                  <td><code>faa92cb8</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table9-joint-properties-mat10-1-1">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table10-properties-finetune-from-joint" data-ckpt-cat="pretrain" data-ckpt-desc="Table 10 MLIP fine-tune from Config IV, 80+40 epochs">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table10-finetune-properties-from-joint-force-conditioned" target="_blank" rel="noopener noreferrer"><code>zatom2-table10-properties-finetune-from-joint</code></a></td>
+                  <td><span class="ckpt-tag">Table 10</span></td>
+                  <td>MLIP properties fine-tune from Config IV (joint force-conditioned), 80 + 40 epochs.</td>
+                  <td><code>5c12d4f6</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table10-properties-finetune-from-joint">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table10-properties-finetune-from-joint-properties-epoch240" data-ckpt-cat="pretrain" data-ckpt-desc="Table 10 MLIP fine-tune from Config V, nominal epoch 240">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table10-finetune-properties-from-joint-properties-force-conditioned" target="_blank" rel="noopener noreferrer"><code>zatom2-table10-properties-finetune-from-joint-properties-epoch240</code></a></td>
+                  <td><span class="ckpt-tag">Table 10</span></td>
+                  <td>MLIP properties fine-tune from Config V, nominal epoch 240 (raw epoch 236).</td>
+                  <td><code>f6bf4fb1</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table10-properties-finetune-from-joint-properties-epoch240">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table2-geom-drugs-unconditional" data-ckpt-cat="benchmarks" data-ckpt-desc="Table 2a: GEOM-Drugs unconditional molecule generation (96.90% valid, step 57,900)">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table2-geom-drugs-unconditional" target="_blank" rel="noopener noreferrer"><code>zatom2-table2-geom-drugs-unconditional</code></a></td>
+                  <td><span class="ckpt-tag">Table 2a</span></td>
+                  <td>Standalone GEOM-Drugs unconditional generation (96.90% valid, step 57,900).</td>
+                  <td><code>bc604d83</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table2-geom-drugs-unconditional">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table2-qm9-mp20-unconditional-no-force-ablation" data-ckpt-cat="benchmarks" data-ckpt-desc="Table 2b: Joint QM9+MP20 unconditional generation (4.92% MetaSUN, epoch 9,925)">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table2-qm9-mp20-unconditional-without-force-conditioning" target="_blank" rel="noopener noreferrer"><code>zatom2-table2-qm9-mp20-unconditional-no-force-ablation</code></a></td>
+                  <td><span class="ckpt-tag">Table 2b</span></td>
+                  <td>Joint QM9 + MP20 unconditional generation (4.92% MetaSUN, 95.72% QM9 valid, ep. 9,925).</td>
+                  <td><code>412e1421</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table2-qm9-mp20-unconditional-no-force-ablation">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table20-mp20-structure-prediction" data-ckpt-cat="benchmarks" data-ckpt-desc="Table 20: MP20 crystal structure prediction (64.00% match rate, step 21,600)">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table20-mp20-structure-prediction" target="_blank" rel="noopener noreferrer"><code>zatom2-table20-mp20-structure-prediction</code></a></td>
+                  <td><span class="ckpt-tag">Table 20</span></td>
+                  <td>MP20 crystal structure prediction (64.00% match rate, step 21,600).</td>
+                  <td><code>588422fb</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table20-mp20-structure-prediction">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table11-scope-from-joint-properties-force-conditioned-mat10-1-1" data-ckpt-cat="scope" data-ckpt-desc="Table 11: Best SCOPe-2k transfer (80.73% OOD designability) from 10/1/1-restored Config V">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table11-scope-from-joint-properties-force-conditioned-mat10-1-1" target="_blank" rel="noopener noreferrer"><code>zatom2-table11-scope-from-joint-properties-force-conditioned-mat10-1-1</code></a></td>
+                  <td><span class="ckpt-tag">Table 11</span></td>
+                  <td>SCOPe-2k protein transfer from 10/1/1-restored Config V (<strong>80.73%</strong> OOD, step 155,000).</td>
+                  <td><code>d758041f</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table11-scope-from-joint-properties-force-conditioned-mat10-1-1">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table3-scope-from-joint-properties-force-conditioned" data-ckpt-cat="scope" data-ckpt-desc="Table 3: SCOPe-2k protein transfer from Config V (74.80% OOD, step 130,000)">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table3-scope-from-joint-properties-force-conditioned" target="_blank" rel="noopener noreferrer"><code>zatom2-table3-scope-from-joint-properties-force-conditioned</code></a></td>
+                  <td><span class="ckpt-tag">Table 3</span></td>
+                  <td>SCOPe-2k protein transfer from Config V (74.80% OOD, 30k steps, global step 130,000).</td>
+                  <td><code>803faeab</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table3-scope-from-joint-properties-force-conditioned">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table3-scope-from-joint-force-conditioned" data-ckpt-cat="scope" data-ckpt-desc="Table 3: SCOPe-2k protein transfer from Config IV with FC (step 120,000)">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table3-scope-from-joint-force-conditioned" target="_blank" rel="noopener noreferrer"><code>zatom2-table3-scope-from-joint-force-conditioned</code></a></td>
+                  <td><span class="ckpt-tag">Table 3</span></td>
+                  <td>SCOPe-2k transfer from Config IV with force conditioning (step 120,000).</td>
+                  <td><code>d146c9aa</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table3-scope-from-joint-force-conditioned">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table3-scope-from-joint-without-force-conditioning" data-ckpt-cat="scope" data-ckpt-desc="Table 3: SCOPe-2k transfer from Config IV without FC (step 125,000)">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table3-scope-from-joint-without-force-conditioning" target="_blank" rel="noopener noreferrer"><code>zatom2-table3-scope-from-joint-without-force-conditioning</code></a></td>
+                  <td><span class="ckpt-tag">Table 3</span></td>
+                  <td>SCOPe-2k transfer from Config IV without force conditioning (step 125,000).</td>
+                  <td><code>4dc8df97</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table3-scope-from-joint-without-force-conditioning">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table3-scope-no-pretraining" data-ckpt-cat="scope" data-ckpt-desc="Table 3: SCOPe-2k 140M scratch baseline (step 25,000)">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table3-scope-no-pretraining" target="_blank" rel="noopener noreferrer"><code>zatom2-table3-scope-no-pretraining</code></a></td>
+                  <td><span class="ckpt-tag">Table 3</span></td>
+                  <td>SCOPe-2k 140M scratch baseline without pretraining (step 25,000).</td>
+                  <td><code>a166d5a5</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table3-scope-no-pretraining">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table11-scope-zatom2-s-from-omol25-joint-force-conditioned" data-ckpt-cat="scope" data-ckpt-desc="Table 11: Zatom-2-S 70M SCOPe-2k from Config III (66.54% OOD, step 140,000)">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table11-scope-zatom2-s-from-omol25-joint-force-conditioned" target="_blank" rel="noopener noreferrer"><code>zatom2-table11-scope-zatom2-s-from-omol25-joint-force-conditioned</code></a></td>
+                  <td><span class="ckpt-tag">Table 11</span></td>
+                  <td>Zatom-2-S (70M) SCOPe-2k from Config III (OMol25 Gen+Struct+FC, 66.54% OOD, step 140,000).</td>
+                  <td><code>b5c69e9d</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table11-scope-zatom2-s-from-omol25-joint-force-conditioned">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table11-scope-zatom2-s-from-omol25-unconditional-force-conditioned" data-ckpt-cat="scope" data-ckpt-desc="Table 11: Zatom-2-S 70M SCOPe-2k from Config II (step 135,000)">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table11-scope-zatom2-s-from-omol25-unconditional-force-conditioned" target="_blank" rel="noopener noreferrer"><code>zatom2-table11-scope-zatom2-s-from-omol25-unconditional-force-conditioned</code></a></td>
+                  <td><span class="ckpt-tag">Table 11</span></td>
+                  <td>Zatom-2-S (70M) SCOPe-2k from Config II (OMol25 Gen+FC, step 135,000).</td>
+                  <td><code>8cf035df</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table11-scope-zatom2-s-from-omol25-unconditional-force-conditioned">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table11-scope-zatom2-s-from-omol25-unconditional-without-force-conditioning" data-ckpt-cat="scope" data-ckpt-desc="Table 11: Zatom-2-S 70M SCOPe-2k from Config I (step 145,000)">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table11-scope-zatom2-s-from-omol25-unconditional-without-force-conditioning" target="_blank" rel="noopener noreferrer"><code>zatom2-table11-scope-zatom2-s-from-omol25-unconditional-without-force-conditioning</code></a></td>
+                  <td><span class="ckpt-tag">Table 11</span></td>
+                  <td>Zatom-2-S (70M) SCOPe-2k from Config I (OMol25 Gen w/o FC, step 145,000).</td>
+                  <td><code>dff61570</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table11-scope-zatom2-s-from-omol25-unconditional-without-force-conditioning">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table11-scope-zatom2-s-no-pretraining" data-ckpt-cat="scope" data-ckpt-desc="Table 11: Zatom-2-S 70M SCOPe-2k scratch baseline (step 35,000)">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table11-scope-zatom2-s-no-pretraining" target="_blank" rel="noopener noreferrer"><code>zatom2-table11-scope-zatom2-s-no-pretraining</code></a></td>
+                  <td><span class="ckpt-tag">Table 11</span></td>
+                  <td>Zatom-2-S (70M) SCOPe-2k scratch baseline (step 35,000).</td>
+                  <td><code>2d4deb8e</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table11-scope-zatom2-s-no-pretraining">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table24-spindr-from-joint-properties-force-conditioned" data-ckpt-cat="spindr" data-ckpt-desc="Table 24: SPINDR ligand-conditioned binder design from Config V (6.90% <1.5 A, step 145,000)">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table24-spindr-from-joint-properties-force-conditioned" target="_blank" rel="noopener noreferrer"><code>zatom2-table24-spindr-from-joint-properties-force-conditioned</code></a></td>
+                  <td><span class="ckpt-tag">Table 24</span></td>
+                  <td>SPINDR ligand-conditioned binder transfer from Config V (6.90% &lt;1.5 &Aring;, step 145,000).</td>
+                  <td><code>48777bf3</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table24-spindr-from-joint-properties-force-conditioned">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-table24-spindr-no-pretraining" data-ckpt-cat="spindr" data-ckpt-desc="Table 24: SPINDR ligand-conditioned binder scratch baseline (step 35,000)">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-table24-spindr-no-pretraining" target="_blank" rel="noopener noreferrer"><code>zatom2-table24-spindr-no-pretraining</code></a></td>
+                  <td><span class="ckpt-tag">Table 24</span></td>
+                  <td>SPINDR ligand-conditioned binder 140M scratch baseline (step 35,000).</td>
+                  <td><code>79cbcafd</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-table24-spindr-no-pretraining">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-figure3-500k-joint-properties-ablation-epoch16" data-ckpt-cat="scaling" data-ckpt-desc="Figure 3 scaling: Zatom-2 Base 140M on 500k+500k subset, epoch 16">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-figure3-zatom2-omol25-500k-omat24-500k-joint-properties-force-conditioned" target="_blank" rel="noopener noreferrer"><code>zatom2-figure3-500k-joint-properties-ablation-epoch16</code></a></td>
+                  <td><span class="ckpt-tag">Fig. 3</span></td>
+                  <td>Scaling ablation: Zatom-2 Base (140M) on 500k/domain subset, epoch 16 (raw ep. 15).</td>
+                  <td><code>b2aa3880</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-figure3-500k-joint-properties-ablation-epoch16">Copy CLI</button></td>
+                </tr>
+                <tr data-ckpt-key="zatom2-figure3-zatom2-l-500k-joint-properties-ablation-epoch16" data-ckpt-cat="scaling" data-ckpt-desc="Figure 3 scaling: Zatom-2-L 270M on 500k+500k subset, epoch 16">
+                  <td><a href="https://huggingface.co/Zatom-AI/Zatom-2/tree/main/paper-ready-checkpoints/paper-figure3-zatom2-l-omol25-500k-omat24-500k-joint-properties-force-conditioned" target="_blank" rel="noopener noreferrer"><code>zatom2-figure3-zatom2-l-500k-joint-properties-ablation-epoch16</code></a></td>
+                  <td><span class="ckpt-tag">Fig. 3</span></td>
+                  <td>Scaling ablation: Zatom-2-L (270M) on 500k/domain subset, epoch 16 (raw ep. 15).</td>
+                  <td><code>96c0ae14</code></td>
+                  <td><button type="button" class="ckpt-install-btn" data-copy-cmd="nucleus install zatom2-figure3-zatom2-l-500k-joint-properties-ablation-epoch16">Copy CLI</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             SECTION 11: ZEVALS EVALUATION SUITE & ipSAE2
+             ================================================================ -->
+        <section class="api-section" id="zevals-suite">
+          <span class="section-kicker">Cross-Domain Oracles</span>
+          <h2><code>zevals</code> Evaluation Suite &amp; ipSAE2</h2>
+          <p>
+            Modular evaluation package providing unified pipelines for molecules, periodic materials, proteins, ligands, and protein&ndash;ligand interfaces (<code>zevals</code> console script + Python API).
+          </p>
+
+          <!-- ZevalSuite -->
+          <article class="api-object" id="api-zevals-pipeline-suite-ZevalSuite" data-api-symbol="zevals.pipeline.suite.ZevalSuite" data-api-short="ZevalSuite" data-api-kind="class" data-api-summary="Unified multi-modality evaluation orchestrator dispatching Molecule, Material, Protein, RNA, and Ligand pipelines.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-class">class</span><span class="sig-mod">zevals.pipeline.suite.</span><span class="sig-name">ZevalSuite</span><span class="sig-params">(modality_overrides: dict[str, list[str]] | None = None, results_dir: Path | str | None = None)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zevals/src/zevals/pipeline/suite.py#L63" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-zevals-pipeline-suite-ZevalSuite" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Call <code>suite.evaluate(samples_dirs={"molecules": path1, "materials": path2}, ground_truth_dirs=None, print_results=True) -&gt; dict[str, float]</code> to load directories via <code>zevals.pipeline.loaders</code> and score every modality under its Hydra-configured <code>EvalPipeline</code> (<code>MoleculeEvalPipeline</code>, <code>MaterialEvalPipeline</code>, <code>ProteinEvalPipeline</code>, <code>LigandEvalPipeline</code>).
+              </p>
+              <div class="code-block">
+                <div class="code-block-head">
+                  <span>python &middot; Programmatic ZevalSuite &amp; Domain Pipelines</span>
+                  <button type="button" class="code-copy-btn">Copy</button>
+                </div>
+                <pre><code><span class="tok-kw">from</span> zevals.pipeline.suite <span class="tok-kw">import</span> ZevalSuite
+<span class="tok-kw">from</span> zevals.pipeline.molecules <span class="tok-kw">import</span> MoleculeEvalPipeline
+
+<span class="tok-com"># High-level multi-modality suite</span>
+suite = ZevalSuite(results_dir=<span class="tok-str">"logs/zevals_out"</span>)
+summary = suite.evaluate({<span class="tok-str">"molecules"</span>: <span class="tok-str">"logs/api_demo_mol"</span>})
+
+<span class="tok-com"># Or instantiate a domain pipeline directly on RDKit Mol objects</span>
+mol_pipe = MoleculeEvalPipeline(compute_posebusters=<span class="tok-kw">True</span>, compute_uma_forces=<span class="tok-kw">True</span>)
+<span class="tok-com"># results = mol_pipe.run(rdkit_mols)  # returns EvalResults(per_sample, aggregated)</span></code></pre>
+              </div>
+            </div>
+          </article>
+
+          <!-- ipSAE2 & ESMFold2Predictor -->
+          <article class="api-object" id="api-zevals-interfaces-ipsae2-compute_ipsae2" data-api-symbol="zevals.interfaces.ipsae2.compute_ipsae2" data-api-short="compute_ipsae2 & ESMFold2" data-api-kind="function" data-api-summary="Directional protein-ligand ipSAE2 interface scoring (d0=2.0 A) and in-process holo ESMFold2 structure predictor with PAE export.">
+            <div class="api-sig-bar">
+              <div class="api-sig-main">
+                <span class="api-kind kind-function">function</span><span class="sig-mod">zevals.interfaces.ipsae2.</span><span class="sig-name">compute_ipsae2</span><span class="sig-params">(structure_path: str | Path, pae_path: str | Path, confidence_path: str | Path | None = None, *, pae_cutoff: float = 10.0, contact_cutoff: float = 5.0, d0_by_type: Mapping[str, float | None] | None = None, protein_min_d0: float = 1.0, all_pairs: bool = False, groups: Sequence[str] = (), pae_key: str = 'pae', pae_orientation: Literal['aligned_scored', 'scored_aligned'] = 'aligned_scored')</span> <span class="sig-ret">-&gt; IpSAE2Result</span>
+                <br>
+                <span class="api-kind kind-function">function</span><span class="sig-mod">zevals.interfaces.ipsae2.</span><span class="sig-name">score_complex_prediction</span><span class="sig-params">(prediction: ComplexPrediction, **kwargs)</span> <span class="sig-ret">-&gt; IpSAE2Result</span>
+                <br>
+                <span class="api-kind kind-class">class</span><span class="sig-mod">zevals.oracles.structure_predictors.esmfold2.</span><span class="sig-name">ESMFold2Predictor</span><span class="sig-params">(entity_type='protein', model_name=..., num_loops=3, num_sampling_steps=50, write_pae=False, score_ipsae2=False, ipsae2_d0_by_type=None, ...)</span>
+              </div>
+              <div class="api-sig-actions">
+                <a class="sig-source-link" href="https://github.com/Zatom-AI/nucleus/blob/main/models/zevals/src/zevals/interfaces/ipsae2.py#L91" target="_blank" rel="noopener noreferrer">[source]</a>
+                <button type="button" class="sig-anchor-btn" data-anchor-id="api-zevals-interfaces-ipsae2-compute_ipsae2" title="Copy permalink">#</button>
+              </div>
+            </div>
+            <div class="api-body">
+              <p>
+                Computes directional interface predicted aligned error scores (<code>ipSAE2</code>) via the pinned Dunbrack laboratory implementation with molecule-specific TM scales (<code>d0_by_type={"ligand": 2.0}</code> for SPINDR protein&rarr;ligand scoring). <code>ESMFold2Predictor.predict_complex()</code> folds unrestricted protein + ligand SMILES complexes via Biohub <code>ESMFold2-Fast</code> and optionally writes matching <code>.pae.json.gz</code> and <code>.ipsae2.json</code> artifacts in one pass. Return object <code>IpSAE2Result</code> exposes <code>.to_dict()</code> and <code>.for_pair(chain1, chain2)</code>.
+              </p>
+              <div class="code-block">
+                <div class="code-block-head">
+                  <span>python &middot; Holo ESMFold2-Fast Folding &amp; Directional ipSAE2 Scoring</span>
+                  <button type="button" class="code-copy-btn">Copy</button>
+                </div>
+                <pre><code><span class="tok-kw">from</span> pathlib <span class="tok-kw">import</span> Path
+<span class="tok-kw">from</span> zevals.interfaces.ipsae2 <span class="tok-kw">import</span> compute_ipsae2, score_complex_prediction
+<span class="tok-kw">from</span> zevals.oracles.structure_predictors.esmfold2 <span class="tok-kw">import</span> ESMFold2Predictor
+
+predictor = ESMFold2Predictor(
+    model_name=<span class="tok-str">"biohub/ESMFold2-Fast"</span>,
+    num_loops=<span class="tok-num">3</span>,
+    num_sampling_steps=<span class="tok-num">50</span>,
+    write_pae=<span class="tok-kw">True</span>,
+    score_ipsae2=<span class="tok-kw">True</span>,
+    ipsae2_d0_by_type={<span class="tok-str">"ligand"</span>: <span class="tok-num">2.0</span>},
+)
+<span class="tok-com"># Or score any existing predicted CIF + PAE pair directly:</span>
+res = compute_ipsae2(
+    Path(<span class="tok-str">"pred_complex.cif"</span>),
+    Path(<span class="tok-str">"pred_complex.pae.json.gz"</span>),
+    d0_by_type={<span class="tok-str">"ligand"</span>: <span class="tok-num">2.0</span>},
+)
+pair_row = res.for_pair(<span class="tok-str">"A"</span>, <span class="tok-str">"L"</span>)  <span class="tok-com"># {"ipsae2": ..., "ipsae2_12": ..., "status": "ok"}</span></code></pre>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================================================
+             SECTION 12: HYDRA CONFIGURATION REFERENCE
+             ================================================================ -->
+        <section class="api-section" id="hydra-configs">
+          <span class="section-kicker">Configuration Schemas</span>
+          <h2>Hydra 1.3 Configuration Reference</h2>
+          <p>
+            All Zatom-2 model architectures, samplers, conditioning curricula, and ICLR 2027 training experiments live under <code>models/zatom2/configs/</code> and are packaged inside the <code>zatom2</code> wheel.
+          </p>
+
+          <h3 class="api-subhead">Model Capacity Tiers (<code>model=zatom2_{s,base,l}</code>)</h3>
+          <div class="table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Hydra Preset</th>
+                  <th>Trunk Blocks</th>
+                  <th>Widths (<code>c_s / c_z / c_atom</code>)</th>
+                  <th>Encoder / Decoder</th>
+                  <th>Params (Gen / +MLIP)</th>
+                  <th>Paper Configs</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>model=zatom2_s</code></td><td>9 (12 heads)</td><td>768 / 256 / 128</td><td>3 + 3 blocks (4 heads)</td><td>73.1M / 75.6M</td><td>Table 1 (I&ndash;III), Table 11 (70M)</td></tr>
+                <tr><td><code>model=zatom2_base</code></td><td>18 (12 heads)</td><td>768 / 256 / 128</td><td>3 + 3 blocks (4 heads)</td><td>140M / 142.5M</td><td>Table 1 (IV&ndash;V), Tables 2, 3, 9, 11, 24</td></tr>
+                <tr><td><code>model=zatom2_l</code></td><td>36 (12 heads)</td><td>768 / 256 / 128</td><td>3 + 3 blocks (4 heads)</td><td>273.5M / 276.0M</td><td>Table 1 (VI / <code>zatom2</code>), Fig. 3</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="api-subhead">Default Inference Sampler (<code>inference_engine/zatom2.yaml</code>)</h3>
+          <div class="table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Hydra Override Key</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>inference_sampler.num_timesteps</code></td><td><code>200</code></td><td>Reverse flow-matching integration steps (100 for Table 2 QM9/MP20/GEOM-Drugs).</td></tr>
+                <tr><td><code>inference_sampler.step_scale</code></td><td><code>1.5</code></td><td>Step size multiplier (1.0&ndash;1.5; higher raises designability, lower raises diversity).</td></tr>
+                <tr><td><code>inference_sampler.gamma_0</code></td><td><code>0.6</code></td><td>Stochastic churn rate (<code>0.0</code> for deterministic ODE sampling; <code>0.8</code> for Table 2).</td></tr>
+                <tr><td><code>inference_sampler.noise_scale</code> / <code>p</code></td><td><code>1.003</code> / <code>7</code></td><td>Noise injection multiplier and Karras-style schedule exponent.</td></tr>
+                <tr><td><code>inference_sampler.center_option</code></td><td><code>"all"</code></td><td>Coordinate centering mode: <code>"all"</code>, <code>"motif"</code> (used for SPINDR binders), or <code>"diffuse"</code>.</td></tr>
+                <tr><td><code>classifier_free_guidance</code></td><td><code>null</code></td><td>Set <code>classifier_free_guidance=force_only</code> with <code>inference_sampler.cfg_scale=2.0</code> for force-only CFG.</td></tr>
+                <tr><td><code>inference_sampler.n_recycle</code></td><td><code>null</code></td><td>Overrides checkpoint default (<code>2</code> = 1 recycling pass; <code>1</code> disables recycling).</td></tr>
+                <tr><td><code>material_coordinate_output_source</code></td><td><code>"fractional"</code></td><td><code>"fractional"</code> or <code>"euclidean"</code> for periodic crystal CIF output.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="api-subhead">ICLR 2027 Training Experiment Presets (<code>experiment=...</code>)</h3>
+          <div class="table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Experiment Config</th>
+                  <th>Paper Target</th>
+                  <th>Target GPUs</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>paper-table1-zatom2-s-omol25-unconditional-without-force-conditioning</code></td><td>Table 1 (I)</td><td>64</td><td>70M OMol25 unconditional generation without force conditioning.</td></tr>
+                <tr><td><code>paper-table1-zatom2-s-omol25-unconditional-force-conditioned</code></td><td>Table 1 (II)</td><td>64</td><td>70M OMol25 unconditional generation with force conditioning.</td></tr>
+                <tr><td><code>paper-table1-zatom2-s-omol25-joint-force-conditioned</code></td><td>Table 1 (III)</td><td>64</td><td>70M OMol25 joint generation + structure prediction + force conditioning.</td></tr>
+                <tr><td><code>paper-table3-joint-force-conditioned</code></td><td>Table 1 (IV)</td><td>64</td><td>140M OMol25 + OMat24 joint generation + structure prediction + FC.</td></tr>
+                <tr><td><code>paper-table3-joint-properties-force-conditioned</code></td><td>Table 1 (V)</td><td>64</td><td>140M OMol25 + OMat24 + MLIP energy/force + $\mathcal{L}_{\mathrm{eq}}$ + FC.</td></tr>
+                <tr><td><code>paper-table3-zatom2-l-joint-properties-force-conditioned</code></td><td>Table 1 (VI)</td><td>128</td><td>270M Zatom-2-L full multitask pretraining (primary <code>zatom2</code> model).</td></tr>
+                <tr><td><code>paper-rebuttal-v-cont10-mat10-1-1</code></td><td>Table 9</td><td>128</td><td>+10-epoch continuation of Config V with restored <code>10/1/1</code> periodic weights.</td></tr>
+                <tr><td><code>paper-rebuttal-v-cont10-no-leq-mat10-1-1</code></td><td>Table 9</td><td>128</td><td>Same <code>10/1/1</code> continuation ablating $\mathcal{L}_{\mathrm{eq}}$ ($\lambda_{\mathrm{eq}}=0$).</td></tr>
+                <tr><td><code>paper-table2-qm9-mp20-unconditional-without-force-conditioning</code></td><td>Table 2b</td><td>128</td><td>Joint QM9 + MP20 unconditional generation from scratch.</td></tr>
+                <tr><td><code>train-geom-drugs</code></td><td>Table 2a</td><td>64</td><td>Standalone GEOM-Drugs unconditional molecule generation.</td></tr>
+                <tr><td><code>paper-table4-scope</code></td><td>Tables 3 &amp; 11</td><td>16</td><td>SCOPe-2k low-data protein monomer finetuning &amp; scratch baselines.</td></tr>
+                <tr><td><code>paper-appendix-spindr-ligand-binder</code></td><td>Table 24</td><td>16</td><td>SPINDR &le;384 ligand-conditioned protein binder transfer (<code>center_option=motif</code>).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Documentation Footer -->
+        <footer class="docs-footer">
+          <div>
+            <strong>Zatom-2</strong> &middot; Published at ICLR 2027 &middot; Apache 2.0 / MIT Open-Source Release
+          </div>
+          <div class="docs-footer-links">
+            <a href="index.html">Project Page</a>
+            <a href="https://arxiv.org/abs/2610.11454" target="_blank" rel="noopener noreferrer">arXiv</a>
+            <a href="https://github.com/Zatom-AI/nucleus" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://huggingface.co/Zatom-AI/Zatom-2" target="_blank" rel="noopener noreferrer">Hugging Face</a>
+            <a href="https://pypi.org/project/zatom-nucleus/" target="_blank" rel="noopener noreferrer">PyPI</a>
+          </div>
+        </footer>
+      </div>
+    </main>
+
+    <!-- Right "On This Page" Sticky Outline -->
+    <aside class="docs-toc" aria-label="On this page">
+      <div class="toc-title">On this page</div>
+      <ul class="toc-list" id="toc-list"></ul>
+      <div class="toc-footer">
+        <a href="index.html">&larr; Back to Project Page</a>
+        <a href="https://github.com/Zatom-AI/nucleus" target="_blank" rel="noopener noreferrer">View Source on GitHub &nearr;</a>
+        <a href="#overview">Back to top &uarr;</a>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Command-Palette Search Dialog (⌘K / '/') -->
+  <dialog class="search-dialog" id="api-search-modal" closedby="any" aria-label="Search Zatom-2 Python API">
+    <div class="search-dialog-head">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <label for="api-search-input" class="sr-only">Search API symbols, CLI commands, configs, and checkpoints</label>
+      <input type="search" id="api-search-input" class="search-dialog-input" placeholder="Search Zatom2, predict_properties, flow_matching, ipsae2, checkpoints&hellip;" autocomplete="off">
+      <button type="button" class="search-close-btn" id="api-search-close" aria-label="Close search">ESC</button>
+    </div>
+
+    <div class="search-kind-bar" role="group" aria-label="Filter search by type">
+      <button type="button" class="filter-pill" data-search-kind="all" aria-pressed="true">All</button>
+      <button type="button" class="filter-pill" data-search-kind="class" aria-pressed="false">Classes</button>
+      <button type="button" class="filter-pill" data-search-kind="function" aria-pressed="false">Functions &amp; Methods</button>
+      <button type="button" class="filter-pill" data-search-kind="cli" aria-pressed="false">CLI</button>
+      <button type="button" class="filter-pill" data-search-kind="checkpoint" aria-pressed="false">Checkpoints</button>
+    </div>
+
+    <ul class="search-results" id="api-search-results" role="listbox" aria-label="Search results"></ul>
+
+    <div class="search-dialog-foot">
+      <span id="api-search-count">0 results</span>
+      <span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> navigate &middot; <kbd>Enter</kbd> jump &middot; <kbd>Esc</kbd> close</span>
+    </div>
+  </dialog>
+
+  <div id="api-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- MathJax 3 -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        macros: { AA: '{\\text{Å}}' }
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <!-- API Documentation Interactivity -->
+  <script src="static/js/api.js"></script>
+</body>
+</html>
