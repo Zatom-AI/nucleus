@@ -1,0 +1,30 @@
+# @package oracle.structure_predictor
+# Nucleo RNA structure predictor, single-sequence (no MSAs, no templates).
+#
+# Needs a pinned Nucleo checkout (ZEVALS_NUCLEO_REPO) with its weights fetched
+# (`bash scripts/fetch_weights.sh`) and its conda env (ZEVALS_NUCLEO_ENV,
+# `nucleo`; `nucleo_bw` on Blackwell GPUs — never run nucleo_bw on A100/H100/H200).
+
+_target_: zevals.oracles.structure_predictors.nucleo.NucleoPredictor
+conda_env: ${oc.env:ZEVALS_NUCLEO_ENV,null}
+repo_path: ${oc.env:ZEVALS_NUCLEO_REPO,null}
+# Weights load as <checkpoint_dir>/<model_name>.pt; null = the checkout's
+# release_data/checkpoints.
+checkpoint_dir: ${oc.env:ZEVALS_NUCLEO_CHECKPOINT_DIR,null}
+model_name: nucleo_post_casp
+singularity_image: null
+device: null
+# One structure per input sequence: what zevals.rna.validity requires. The
+# paper's protocol (15 seeds x 5 samples) is far too slow for a validity sweep.
+num_samples: 1
+seeds: [101]
+diffusion_steps: 200
+# Which of the two files Nucleo writes per sample to hand back; `cif` is
+# authoritative, `pdb` is written best-effort beside it.
+structure_format: cif
+rank_by: plddt
+load_strict: true
+# num_recycles is NOT a Nucleo flag — the checkpoint fixes it (10 for every
+# released checkpoint) and reports it back in extra["num_recycles"].
+expected_repo_revision: null
+tmp_dir: /tmp/zevals/nucleo

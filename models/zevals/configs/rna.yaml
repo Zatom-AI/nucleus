@@ -1,7 +1,9 @@
 # @package _global_
 # RNA generation evaluation — default oracle: Boltz-2 + NA-MPNN + USalign.
 # Use `oracle/structure_predictor=esmfold2_rna` for the fastest independent
-# sensitivity oracle, or `rhofold` for the RNA-specialist sensitivity oracle.
+# sensitivity oracle, `rhofold` for the RNA-specialist sensitivity oracle, or
+# `nucleo` for the RNA co-folding oracle (single-sequence; needs a pinned
+# Nucleo checkout and its conda env).
 
 defaults:
   - oracle/structure_predictor: boltz_rna

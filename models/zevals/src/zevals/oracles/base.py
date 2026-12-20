@@ -207,8 +207,8 @@ def resolve_binary(name: str, configured_path: str | None = None) -> str:
 class BaseStructurePredictor(ABC):
     """Forward-fold sequences into 3-D structures.
 
-    Implementations include ESMFoldPredictor, BoltzPredictor, RhoFoldPredictor,
-    and RhoFoldPredictor.
+    Implementations include ESMFoldPredictor, ESMFold2Predictor,
+    BoltzPredictor, RhoFoldPredictor, and NucleoPredictor.
 
     Config parameters (Hydra YAML):
       conda_env         — oracle's conda env; null = in-process.

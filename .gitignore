@@ -39,3 +39,4 @@ models/*/src/*/version.py
 *.synctex.gz
 *.ptc
 .DS_Store
+nucleo/

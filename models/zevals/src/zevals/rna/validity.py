@@ -60,7 +60,8 @@ def compute_validity(
 
     Pipeline per structure:
       1. NA-MPNN / gRNAde → sequences (inverse fold).
-      2. Boltz-2 (primary) or RhoFold+ (sensitivity) → re-predicted structure.
+      2. Boltz-2 (primary), RhoFold+ or Nucleo (sensitivity) → re-predicted
+         structure.
       3. TM-score between re-predicted and original backbone.
       4. Valid if max(scTM) > sc_tm_threshold.
 
